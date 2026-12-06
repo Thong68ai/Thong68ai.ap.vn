@@ -69,6 +69,28 @@ body.lite .adv{display:none!important}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:15px;text-align:left}
 .kv b{word-break:break-all;text-align:right}
 @media(max-width:480px){.s2{display:none}}
+#authBox{flex-direction:column;gap:14px;background:#14110f;overflow:hidden}
+#authBox .bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#authBox .bg i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75;will-change:transform}
+#authBox .bg i:nth-child(1){width:46vmax;height:46vmax;background:#e8794f;left:-12vmax;top:-14vmax;animation:bl1 18s ease-in-out infinite alternate}
+#authBox .bg i:nth-child(2){width:40vmax;height:40vmax;background:#7b5cff;right:-14vmax;top:8vmax;animation:bl2 22s ease-in-out infinite alternate}
+#authBox .bg i:nth-child(3){width:38vmax;height:38vmax;background:#12b5a6;left:10vmax;bottom:-18vmax;animation:bl3 20s ease-in-out infinite alternate}
+#authBox .bg i:nth-child(4){width:26vmax;height:26vmax;background:#ffb347;right:6vmax;bottom:-8vmax;animation:bl1 24s ease-in-out infinite alternate-reverse}
+#authBox .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(10,8,6,.55) 100%)}
+@keyframes bl1{to{transform:translate(12vmax,10vmax) scale(1.15)}}
+@keyframes bl2{to{transform:translate(-14vmax,8vmax) scale(.9)}}
+@keyframes bl3{to{transform:translate(10vmax,-12vmax) scale(1.12)}}
+#authBox .fl{position:absolute;inset:0;pointer-events:none}
+#authBox .fl b{position:absolute;bottom:-60px;font-weight:600;font-size:14px;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap;animation:fup linear infinite;opacity:0}
+@keyframes fup{0%{transform:translateY(0);opacity:0}10%{opacity:.95}85%{opacity:.95}100%{transform:translateY(-115vh);opacity:0}}
+#authBox .hero{position:relative;text-align:center;color:#fff;max-width:520px;padding:0 6px}
+#authBox .hero h1{margin:0 0 4px;font-size:clamp(26px,6vw,36px);line-height:1.15;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+#authBox .hero p{margin:0;font-size:clamp(15px,3.6vw,18px);opacity:.92;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+#authBox .box{position:relative;background:rgba(255,255,255,.94);color:#1d1d1b;box-shadow:0 20px 60px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#authBox .box .s,#authBox .box label{color:#6b6a66}
+#authBox .box input{background:#faf9f7;color:#1d1d1b;border-color:#dedcd6}
+@media (prefers-color-scheme:dark){#authBox .box{background:rgba(33,33,32,.92);color:#efeeea}#authBox .box .s,#authBox .box label{color:#9b9a94}#authBox .box input{background:#2a2a28;color:#efeeea;border-color:#3a3a37}}
+@media (prefers-reduced-motion:reduce){#authBox .bg i,#authBox .fl b{animation:none}#authBox .fl{display:none}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pickbox{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .thumb.big{width:100%;max-width:150px;height:150px}
@@ -199,7 +221,9 @@ a.dl{display:inline-flex;align-items:center;justify-content:center;min-height:48
 </details>
 </section>
 </main>
-<div id="authBox" class="ovl" style="display:none"><div class="box">
+<div id="authBox" class="ovl" style="display:none"><div class="bg"><i></i><i></i><i></i><i></i></div><div class="fl" id="auFl"></div>
+<div class="hero"><h1>Bộ tạo prompt video</h1><p>Tạo video review bán hàng cho mọi ngành hàng, nhanh và nhất quán</p></div>
+<div class="box">
 <div class="ttl">Đăng nhập để dùng</div>
 <p class="s" id="auHint" style="margin:0 0 6px"></p>
 <label>Email</label><input id="auEmail" type="email" autocomplete="email" inputmode="email">
@@ -857,6 +881,12 @@ async function gPick(i){
     if(window.vbtTok()){try{await loadMe();return}catch(e){if(!e||e.status!==401)return}}
     window.vbtShowAuth()
   }).catch(function(){});
+})();
+
+(function(){
+  var T=["Thời trang","Mỹ phẩm","Đồ ăn","Đồ gia dụng","Công nghệ","Mẹ và bé","Nội thất","Sức khoẻ","Thể thao","Thú cưng","Đồ chơi","Phụ kiện","Du lịch","Giáo dục"],f=document.getElementById("auFl");
+  if(!f)return;
+  f.innerHTML=T.map(function(t,i){var l=4+((i*29)%84),d=14+((i*7)%11),dl=-((i*5.3)%d);return '<b style="left:'+l+'%;animation-duration:'+d+'s;animation-delay:'+dl+'s">'+t+'</b>'}).join("");
 })();
 </script>
 </body>
