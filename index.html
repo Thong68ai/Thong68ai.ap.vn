@@ -69,6 +69,16 @@ body.lite .adv{display:none!important}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:15px;text-align:left}
 .kv b{word-break:break-all;text-align:right}
 @media(max-width:480px){.s2{display:none}}
+.hq{border:1px solid var(--bd);border-radius:12px;margin:8px 0;background:var(--in)}
+.hq summary{padding:12px 14px;font-weight:600;font-size:16px;cursor:pointer}
+.hq div{padding:0 14px 12px;font-size:15.5px;line-height:1.6}
+.hq ol,.hq ul{margin:6px 0;padding-left:20px}
+#hpMsgs{max-height:42vh;overflow:auto;margin:8px 0;display:flex;flex-direction:column;gap:8px}
+.bub{padding:10px 12px;border-radius:12px;font-size:15.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-width:92%}
+.bub.u{align-self:flex-end;background:var(--ac);color:#fff}
+.bub.a{align-self:flex-start;background:var(--in);border:1px solid var(--bd)}
+.zl{display:inline-block;text-decoration:none;background:#0068ff;color:#fff;border-radius:10px;padding:11px 16px;font-weight:700;font-size:16px;min-height:44px;box-sizing:border-box}
+@media(max-width:480px){#hpBtn{padding-left:10px;padding-right:10px}}
 pre.cl{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;cursor:pointer}
 .tg{background:transparent;color:var(--ac);border:0;padding:4px 2px;min-height:36px;font-size:15px;font-weight:600;text-align:left}
 #authBox{flex-direction:column;gap:14px;background:#14110f;overflow:hidden}
@@ -105,7 +115,7 @@ a.dl{display:inline-flex;align-items:center;justify-content:center;min-height:48
 </style>
 </head>
 <body>
-<header class="top"><div><h1>Bộ tạo prompt video</h1><div class="s2">Nhập sản phẩm → chọn content → sao chép prompt</div></div><div class="hbtn"><button class="g" id="ptBtn" style="display:none"></button><button class="g" id="advBtn">⚙ Nâng cao</button></div></header>
+<header class="top"><div><h1>Bộ tạo prompt video</h1><div class="s2">Nhập sản phẩm → chọn content → sao chép prompt</div></div><div class="hbtn"><button class="g" id="hpBtn" aria-label="Trợ giúp">❓ Trợ giúp</button><button class="g" id="ptBtn" style="display:none"></button><button class="g" id="advBtn">⚙ Nâng cao</button></div></header>
 <main>
 <p class="s" id="noAi" style="display:none">Phiên bản không có Thong68ai: bạn tự nhập mô tả sản phẩm, nhân vật và các cảnh (kèm lời thoại ở mục 5). Các nút đọc ảnh và viết content tự động bị ẩn.</p>
 
@@ -231,6 +241,28 @@ a.dl{display:inline-flex;align-items:center;justify-content:center;min-height:48
 </details>
 </section>
 </main>
+<div id="hpBox" class="ovl" style="display:none"><div class="box">
+<div class="row" style="flex-wrap:nowrap"><div class="ttl">Trợ giúp</div><button class="d" id="hpClose">Đóng</button></div>
+<div class="chips" id="hpTabs"><span class="chip on" data-ht="guide">Hướng dẫn nhanh</span><span class="chip" data-ht="ask">Hỏi trợ giúp</span></div>
+<div style="margin:10px 0 2px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a class="zl" id="hpZalo" href="https://zalo.me/0977247779" target="_blank" rel="noopener">💬 Liên hệ Zalo</a><span class="s" style="margin:0">Chuyển khoản chưa có điểm, quên mật khẩu hoặc cần người hỗ trợ.</span></div>
+<div id="hpGuide" style="margin-top:8px">
+<details class="hq" open><summary>Cách dùng trong 3 phút</summary><div><ol>
+<li><b>Mục 1:</b> nhập tên và mô tả sản phẩm, hoặc tải ảnh sản phẩm để tự đọc ngoại hình. Bấm 🔒 để khoá sản phẩm.</li>
+<li><b>Mục 2:</b> tải ảnh sản phẩm và ảnh người mẫu, bấm tạo ảnh review mẫu, rồi chọn ảnh ưng ý.</li>
+<li><b>Mục 3 và 5:</b> viết content (hoặc chọn Prompt không lời để tạo cảnh quảng cáo).</li>
+<li><b>Mục 6:</b> bấm Sao chép từng prompt, dán vào công cụ tạo video và tải ảnh tham chiếu theo thứ tự Image 1, Image 2.</li></ol></div></details>
+<details class="hq"><summary>Prompt không lời và có lời thoại khác nhau thế nào?</summary><div><b>Không lời:</b> người mẫu cầm và giới thiệu sản phẩm, chuyển cảnh như quảng cáo, không nói. <b>Có lời thoại:</b> người mẫu nói theo content, chọn được giọng và vùng miền.</div></details>
+<details class="hq"><summary>Điểm là gì, tốn bao nhiêu?</summary><div>Mỗi lần đọc ảnh hoặc viết content tốn ít điểm, tạo ảnh tốn nhiều hơn tuỳ chất lượng (xem dưới nút tạo ảnh). Hết điểm thì bấm 💎 để mua, chuyển khoản xong điểm tự cộng sau vài giây.</div></details>
+<details class="hq"><summary>Chuyển khoản rồi mà chưa thấy điểm</summary><div>Chờ khoảng 1 phút. Nếu vẫn chưa có, hãy giữ ảnh chuyển khoản và bấm nút Liên hệ Zalo bên dưới để được kiểm tra.</div></details>
+<details class="hq"><summary>Không lưu được ảnh trên điện thoại</summary><div>Bấm nút <b>⬇ Lưu ảnh</b> dưới ảnh, chọn <b>Lưu hình ảnh</b> hoặc <b>Lưu vào Ảnh</b> trong bảng chia sẻ.</div></details>
+<details class="hq"><summary>Trang tải chậm hoặc báo bận</summary><div>Lần đầu trong ngày máy chủ cần khoảng 1 phút để khởi động. Hãy chờ rồi thử lại.</div></details>
+</div>
+<div id="hpAsk" style="display:none;margin-top:8px">
+<div id="hpMsgs"></div>
+<div class="row" style="flex-wrap:nowrap;align-items:flex-end"><textarea id="hpIn" rows="2" maxlength="500" placeholder="Bạn chưa hiểu chỗ nào? Gõ câu hỏi…" style="flex:1"></textarea><button id="hpSend">Gửi</button></div>
+<p class="s" id="hpLeft" style="margin:6px 0 0">Hỏi trợ giúp không tốn điểm.</p>
+</div>
+</div></div>
 <div id="authBox" class="ovl" style="display:none"><div class="bg"><i></i><i></i><i></i><i></i></div><div class="fl" id="auFl"></div>
 <div class="hero"><h1>Bộ tạo prompt video</h1><p>Tạo video review bán hàng cho mọi ngành hàng, nhanh và nhất quán</p></div>
 <div class="box">
@@ -290,6 +322,7 @@ a.dl{display:inline-flex;align-items:center;justify-content:center;min-height:48
     if(!resp.ok){if(resp.status===402&&window.vbtOpenBuy)window.vbtOpenBuy();throw{code:j.error||"error"}}
     if(j.points!=null&&window.vbtSetPoints)window.vbtSetPoints(j.points);
     return j}
+  window.vbtPost=post;
   async function call(prompt,opts,retried){
     var list=(opts&&opts.images)||[],imgs=[];
     for(var i=0;i<list.length;i++)imgs.push(await toData(list[i]));
@@ -930,6 +963,38 @@ async function gPick(i){
   var T=["Thời trang","Mỹ phẩm","Đồ ăn","Đồ gia dụng","Công nghệ","Mẹ và bé","Nội thất","Sức khoẻ","Thể thao","Thú cưng","Đồ chơi","Phụ kiện","Du lịch","Giáo dục"],f=document.getElementById("auFl");
   if(!f)return;
   f.innerHTML=T.map(function(t,i){var l=4+((i*29)%84),d=14+((i*7)%11),dl=-((i*5.3)%d);return '<b style="left:'+l+'%;animation-duration:'+d+'s;animation-delay:'+dl+'s">'+t+'</b>'}).join("");
+})();
+
+(function(){
+  var H=[],busy=false,left=null,DAILY=10,zalo="https://zalo.me/0977247779";
+  function show(v){$("hpBox").style.display=v?"flex":"none"}
+  function tab(k){document.querySelectorAll("#hpTabs .chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-ht")===k)});$("hpGuide").style.display=k==="guide"?"":"none";$("hpAsk").style.display=k==="ask"?"":"none";if(k==="ask"){draw();setTimeout(function(){try{$("hpIn").focus()}catch(e){}},50)}}
+  function draw(){
+    var m=$("hpMsgs");
+    m.innerHTML=(H.length?H:[{role:"assistant",content:"Xin chào! Bạn chưa hiểu chỗ nào về công cụ cứ hỏi mình nhé."}]).map(function(x){return '<div class="bub '+(x.role==="user"?"u":"a")+'">'+esc(x.content)+'</div>'}).join("");
+    m.scrollTop=m.scrollHeight;
+    $("hpLeft").textContent=left==null?"Hỏi trợ giúp không tốn điểm. Tối đa "+DAILY+" câu mỗi ngày.":"Còn "+left+" câu hỏi hôm nay. Không tốn điểm."}
+  $("hpBtn").onclick=function(){show(true);tab("guide")};
+  $("hpClose").onclick=function(){show(false)};
+  $("hpBox").addEventListener("click",function(e){if(e.target===$("hpBox"))show(false)});
+  $("hpTabs").addEventListener("click",function(e){var c=e.target.closest("[data-ht]");if(c)tab(c.getAttribute("data-ht"))});
+  async function send(){
+    var t=$("hpIn").value.trim();if(!t||busy)return;
+    busy=true;$("hpSend").disabled=true;$("hpIn").value="";
+    H.push({role:"user",content:t});H=H.slice(-12);draw();
+    var m=$("hpMsgs");m.insertAdjacentHTML("beforeend",'<div class="bub a" id="hpWait">Đang trả lời…</div>');m.scrollTop=m.scrollHeight;
+    try{
+      var j=await window.vbtPost("/api/help",{messages:H.slice(-7)});
+      H.push({role:"assistant",content:j.text||"Mình chưa trả lời được, bạn thử hỏi lại hoặc bấm Liên hệ Zalo nhé."});
+      if(typeof j.left==="number")left=j.left;
+    }catch(e){
+      var c=e&&e.code;
+      H.push({role:"assistant",content:c==="help_limit"?"Hôm nay bạn đã dùng hết "+DAILY+" câu hỏi tự động. Bạn bấm Liên hệ Zalo bên dưới để được hỗ trợ trực tiếp nhé.":c==="not_granted"?"Bạn cần đăng nhập để hỏi trợ giúp.":"Chưa trả lời được lúc này, bạn thử lại sau hoặc bấm Liên hệ Zalo nhé."});
+      if(c==="help_limit")left=0}
+    busy=false;$("hpSend").disabled=false;draw()}
+  $("hpSend").onclick=send;
+  $("hpIn").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+  fetch("/health").then(function(r){return r.json()}).then(function(h){if(h&&h.zalo){zalo=h.zalo;$("hpZalo").href=zalo}if(h&&h.helpDaily)DAILY=h.helpDaily}).catch(function(){});
 })();
 </script>
 </body>
