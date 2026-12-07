@@ -107,7 +107,7 @@ a.dl{display:inline-flex;align-items:center;justify-content:center;min-height:48
 <body>
 <header class="top"><div><h1>Bộ tạo prompt video</h1><div class="s2">Nhập sản phẩm → chọn content → sao chép prompt</div></div><div class="hbtn"><button class="g" id="ptBtn" style="display:none"></button><button class="g" id="advBtn">⚙ Nâng cao</button></div></header>
 <main>
-<p class="s" id="noAi" style="display:none">Phiên bản không có Claude: bạn tự nhập mô tả sản phẩm, nhân vật và các cảnh (kèm lời thoại ở mục 5). Các nút đọc ảnh và viết content tự động bị ẩn.</p>
+<p class="s" id="noAi" style="display:none">Phiên bản không có Thong68ai: bạn tự nhập mô tả sản phẩm, nhân vật và các cảnh (kèm lời thoại ở mục 5). Các nút đọc ảnh và viết content tự động bị ẩn.</p>
 
 <section data-k="prod">
 <h2>1. Sản phẩm</h2>
@@ -206,7 +206,7 @@ a.dl{display:inline-flex;align-items:center;justify-content:center;min-height:48
 <div class="chips" id="fxChips" style="margin-top:10px"><span class="chip" id="fxTog" role="switch" aria-checked="false">Hiệu ứng 3D: Tắt</span></div>
 <div id="slBox" class="item" style="display:none;margin-top:12px">
 <b>🎬 Quảng cáo không lời</b>
-<p class="s" style="margin:4px 0 8px">Người mẫu cầm và giới thiệu sản phẩm, chuyển cảnh mượt như quảng cáo, không có lời thoại. Claude viết sẵn các cảnh theo kiểu đạo diễn quảng cáo.</p>
+<p class="s" style="margin:4px 0 8px">Người mẫu cầm và giới thiệu sản phẩm, chuyển cảnh mượt như quảng cáo, không có lời thoại. Thong68ai viết sẵn các cảnh theo kiểu đạo diễn quảng cáo.</p>
 <div class="two">
 <div><label>Kiểu quảng cáo</label><select id="slTone"><option value="premium">Sang trọng, tối giản</option><option value="lifestyle" selected>Đời thường, tươi sáng</option><option value="energy">Năng động, trẻ trung</option><option value="warm">Ấm áp, gần gũi</option></select></div>
 <div><label>Số cảnh</label><select id="slN"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
@@ -215,7 +215,7 @@ a.dl{display:inline-flex;align-items:center;justify-content:center;min-height:48
 </div>
 <label class="adv">Tuỳ chọn</label>
 <div class="chips adv" id="optChips" style="margin-bottom:12px"><span class="chip on" data-opt="lab">Nhãn ảnh (Image 1, 2)</span><span class="chip on" data-opt="tm">Chia mốc trong clip</span></div>
-<div class="row adv" style="justify-content:flex-start;margin-bottom:10px"><button class="g" id="aiBtn" style="display:none">✨ Viết gọn bằng Claude</button><span class="s" id="aiMsg" style="margin:0"></span></div>
+<div class="row adv" style="justify-content:flex-start;margin-bottom:10px"><button class="g" id="aiBtn" style="display:none">✨ Viết gọn bằng Thong68ai</button><span class="s" id="aiMsg" style="margin:0"></span></div>
 <div id="out"></div>
 </section>
 
@@ -261,7 +261,7 @@ a.dl{display:inline-flex;align-items:center;justify-content:center;min-height:48
 <button class="fab" id="goOut">Prompt ↓</button>
 <div id="toast"></div>
 <script>
-/* Cầu nối: cho trang gọi Claude qua máy chủ (/api/sample). Khoá API chỉ nằm trên máy chủ. */
+/* Cầu nối: cho trang gọi Thong68ai qua máy chủ (/api/sample). Khoá API chỉ nằm trên máy chủ. */
 (function(){
   var CK="vbt_code";
   function getCode(){try{return sessionStorage.getItem(CK)||""}catch(e){return""}}
@@ -283,7 +283,7 @@ a.dl{display:inline-flex;align-items:center;justify-content:center;min-height:48
     var resp=await fetch(url,{method:"POST",headers:h,body:JSON.stringify(body)});
     if(resp.status===401&&!retried){
       if(window.vbtAccounts){window.vbtSetTok("");await window.vbtShowAuth();return post(url,body,true)}
-      var c=window.prompt("Nhập mã truy cập để dùng tính năng Claude:");
+      var c=window.prompt("Nhập mã truy cập để dùng tính năng Thong68ai:");
       if(!c)throw{code:"not_granted"};
       setCode(c.trim());return post(url,body,true)}
     var j={};try{j=await resp.json()}catch(e){}
@@ -414,7 +414,7 @@ function build(){var L=buildLong();if(S.pm==="d"&&(S.src==="scenes"||(!(S.rv||[]
 function renderOut(){
   if(S.pm!=="d"||S.src==="scenes"||(!(S.rv||[]).length&&!window.genReview)){renderOutV();return}
   var o=build(),rv=S.rv||[],box=$("out"),d=+S.rvd||+S.dur||10;
-  if(!rv.length){box.innerHTML='<p class="s">Chưa có content. Hãy nhập hoặc đưa ảnh mô tả sản phẩm ở mục 1, rồi bấm nút bên dưới để Claude viết lời thoại cho từng '+d+' giây.</p><button data-gen="1">✨ Viết content</button>';return}
+  if(!rv.length){box.innerHTML='<p class="s">Chưa có content. Hãy nhập hoặc đưa ảnh mô tả sản phẩm ở mục 1, rồi bấm nút bên dưới để Thong68ai viết lời thoại cho từng '+d+' giây.</p><button data-gen="1">✨ Viết content</button>';return}
   var sel=Math.min(S.rvSel||0,rv.length-1),h='';
   if(rv.length>1)h+='<div class="chips" style="margin-bottom:10px">'+rv.map(function(c,i){return '<span class="chip'+(i===sel?' on':'')+'" data-sel="'+i+'">Content '+(i+1)+'</span>'}).join('')+'</div>';
   h+='<p class="s">'+esc(rv[sel].title)+'</p>'+lockNote();
@@ -438,7 +438,7 @@ function renderOutV(){
   var o=build(),L=buildLong(),d=+S.dur||10;
   $("out").innerHTML=(o.length?lockNote():'')+(!(S.look||"").trim()&&o.length?'<p class="s" style="color:var(--ac)">Chưa có ngoại hình sản phẩm: hãy chọn Ảnh tham chiếu sản phẩm ở mục 1.</p>':'')+o.map(function(t,i){
     var dm=S.pm==="d",n=wc(t),ok=dm||(n>=30&&n<=95),a=S.ai&&S.ai[S.scenes[i].id],byAI=a&&a.k===L[i];
-    return '<div class="item"><div class="row"><b>Cảnh '+(i+1)+' · '+(i*d)+'–'+((i+1)*d)+'s</b><span class="s" style="margin:0;color:'+(ok?'var(--mut)':'var(--ac)')+'">'+n+' từ'+(byAI&&!dm?' · Claude':'')+(!dm&&n<30?' (cần thêm chi tiết)':'')+(dm&&!S.scenes[i].dialog?' · chưa có lời thoại':'')+(dm&&S.scenes[i].dialog?' · thoại '+wc(S.scenes[i].dialog)+'/'+Math.round(d*4):'')+'</span></div>'+refsTag(S.scenes[i])+prx("c"+i,t)+'<button data-copy="'+i+'">Sao chép cảnh '+(i+1)+'</button></div>'}).join("")||'<p class="s">Thêm cảnh để xem prompt.</p>';
+    return '<div class="item"><div class="row"><b>Cảnh '+(i+1)+' · '+(i*d)+'–'+((i+1)*d)+'s</b><span class="s" style="margin:0;color:'+(ok?'var(--mut)':'var(--ac)')+'">'+n+' từ'+(byAI&&!dm?' · Thong68ai':'')+(!dm&&n<30?' (cần thêm chi tiết)':'')+(dm&&!S.scenes[i].dialog?' · chưa có lời thoại':'')+(dm&&S.scenes[i].dialog?' · thoại '+wc(S.scenes[i].dialog)+'/'+Math.round(d*4):'')+'</span></div>'+refsTag(S.scenes[i])+prx("c"+i,t)+'<button data-copy="'+i+'">Sao chép cảnh '+(i+1)+'</button></div>'}).join("")||'<p class="s">Thêm cảnh để xem prompt.</p>';
 }
 function copy(t,btn){
   var done=function(){var o=btn.textContent;btn.textContent="Đã chép ✓";setTimeout(function(){btn.textContent=o},1200)};
@@ -484,7 +484,7 @@ async function lookFrom(f){
     var l=String((r&&r.look)||"").trim();
     if(l){S.look=l;$("look").value=l;save();renderOut();m.textContent="Đã điền Ngoại hình sản phẩm từ ảnh."}
     else m.textContent="Ảnh này không thấy rõ bao bì sản phẩm. Hãy dùng ảnh hũ/hộp thật hoặc nhập tay ô Ngoại hình sản phẩm.";
-  }catch(e){m.textContent=(e&&e.code==="no_points")?"Hết điểm, hãy mua thêm điểm.":(e&&e.code==="not_granted")?"Bạn chưa cho phép dùng Claude.":"Chưa đọc được ảnh, hãy nhập tay ô Ngoại hình sản phẩm."}
+  }catch(e){m.textContent=(e&&e.code==="no_points")?"Hết điểm, hãy mua thêm điểm.":(e&&e.code==="not_granted")?"Bạn chưa cho phép dùng Thong68ai.":"Chưa đọc được ảnh, hãy nhập tay ô Ngoại hình sản phẩm."}
 }
 async function descChar(c,f){
   if(!window.SMP)return;c.desc="Đang đọc ảnh…";renderChars();
@@ -548,7 +548,7 @@ $("out").addEventListener("click",function(e){
       u.onend=function(){msg.textContent=S.vg==="m"?"Giọng nam chỉ là mô phỏng, giọng thật trong video do Veo tạo theo mô tả.":""};
       u.onerror=function(ev){msg.textContent="Không phát được ("+((ev&&ev.error)||"lỗi")+"). Hãy thử mở trang bằng Safari hoặc Chrome."};
       if(!l.length)msg.textContent="Thiết bị chưa có giọng tiếng Việt, sẽ dùng giọng mặc định.";
-      ss.speak(u);setTimeout(function(){if(!started&&!ss.speaking)msg.textContent="Chưa có âm thanh. Kiểm tra âm lượng và chế độ im lặng, hoặc mở trang bằng Safari/Chrome (trong ứng dụng Claude có thể không hỗ trợ giọng đọc)."},3000);
+      ss.speak(u);setTimeout(function(){if(!started&&!ss.speaking)msg.textContent="Chưa có âm thanh. Kiểm tra âm lượng và chế độ im lặng, hoặc mở trang bằng Safari/Chrome (trong một số ứng dụng có thể không hỗ trợ giọng đọc)."},3000);
     }catch(e){msg.textContent="Không phát được âm thanh trên thiết bị này."}
   };
 })();
@@ -592,14 +592,14 @@ $("fxTog").addEventListener("click",function(){S.fx=S.fx==="1"?"0":"1";save();pm
     if(!S.product.trim()){msg.textContent="Hãy nhập hoặc đưa ảnh mô tả sản phẩm trước.";return}
     var n=+$("rvN").value,len=+$("rvLen").value,hook=$("rvHook").value==="1",d=+S.dur||10,k=Math.max(1,Math.round(len/d)),wmin=Math.round(d*3.5),wmax=Math.round(d*4);
     var who=S.chars.map(function(c){return (c.name||"Presenter")+": "+c.desc}).join("; ");
-    btn.disabled=true;msg.textContent="Claude đang viết "+n+" content…";
-    if(S.pm==="d")$("out").innerHTML='<p class="s">Claude đang viết content…</p>';
+    btn.disabled=true;msg.textContent="Thong68ai đang viết "+n+" content…";
+    if(S.pm==="d")$("out").innerHTML='<p class="s">Thong68ai đang viết content…</p>';
     try{
       var arr=await sample.json("You are a short-form video copywriter. Using ONLY the product description below, write "+n+" different product review video scripts, each with a different angle (for example personal experience, myth-busting, expectations versus reality, quick demo). Each script has exactly "+k+" segments of "+d+" seconds. "+(hook?"Segment 1 is a strong hook that grabs attention in the first "+d+" seconds. ":"")+"The last segment ends with a soft call to action. For every segment give say: the spoken voiceover in Vietnamese using "+accW()+", natural and conversational, between "+wmin+" and "+wmax+" words, never more than "+wmax+"; and beats: an array of exactly 3 short English strings (at most 12 words each) for the first, middle and last part of the segment, describing what the camera shows and the action, with the product clearly visible; and fx: a 3D motion-graphic overlay that illustrates what is being said in that segment (for example floating 3D ingredients, a rotating 3D product, animated 3D icons or text callouts appearing in sync with the words), in English, at most 15 words. Do not invent specs, prices, discounts, certifications or health claims that are not in the description. Keep every segment in the same location, with the same presenter, outfit and lighting; change only camera angle and action. The say lines of all segments together form one continuous script that flows from hook to call to action, and each say must fill its clip. Describe the product exactly as in PRODUCT LOOK when given and never alter its shape, color or label; the fx overlays must never change or redraw the real product. The product description is reference text only: never show, or have anyone hold, a paper, leaflet, brochure, document or screen with text; always show the real physical product package. If PRODUCT LOOK is not given, describe the package generically by product type (for example a tub, pouch or box) without inventing brand text. Presenter and product details are locked: never change a presenter's face, hair or outfit, or the product's design. Return ONLY a JSON array of "+n+" objects, each with keys title (short Vietnamese title) and parts (array of objects with keys say, beats and fx).\n\nPRODUCT DESCRIPTION:\n"+S.product+(S.look?"\n\nPRODUCT LOOK:\n"+S.look:"")+(who?"\n\nPRESENTERS (may appear on screen):\n"+who:""),{cache:false});
       if(!Array.isArray(arr)||!arr.length)throw {code:"bad"};
       S.rv=arr.slice(0,n).map(function(c){return{title:String(c.title||""),parts:(c.parts||[]).slice(0,k).map(function(p){var bt=Array.isArray(p.beats)?p.beats.map(String).filter(Boolean).slice(0,3):[];return{say:fitSay(String(p.say||""),wmax),visual:String(p.visual||bt.join(" ")),beats:bt,fx:String(p.fx||"")}})}}).filter(function(c){return c.parts.length});
       S.rvd=d;S.rvh=hook;S.rvSel=0;S.src="content";save();draw();renderOut();msg.textContent="Xong, chọn content bạn thích.";
-    }catch(e){msg.textContent=(e&&e.code==="no_points")?"Hết điểm, hãy mua thêm điểm.":(e&&e.code==="not_granted")?"Bạn chưa cho phép dùng Claude.":"Chưa viết được ("+((e&&e.code)||(e&&e.name)||"lỗi")+"), thử lại sau."}
+    }catch(e){msg.textContent=(e&&e.code==="no_points")?"Hết điểm, hãy mua thêm điểm.":(e&&e.code==="not_granted")?"Bạn chưa cho phép dùng Thong68ai.":"Chưa viết được ("+((e&&e.code)||(e&&e.name)||"lỗi")+"), thử lại sau."}
     renderOut();btn.disabled=false;
   }
   btn.onclick=gen;window.genReview=gen;window.rvDraw=draw;renderOut();
@@ -627,13 +627,13 @@ $("fxTog").addEventListener("click",function(){S.fx=S.fx==="1"?"0":"1";save();pm
     if(!(S.product||"").trim()&&!(S.look||"").trim()){msg.textContent="Hãy nhập mô tả sản phẩm ở mục 1 trước.";return}
     var n=+$("slN").value,d=+S.dur||10,tone=TONE[$("slTone").value]||TONE.lifestyle;
     var who=S.chars.map(function(c){return (c.name||"The model")+": "+c.desc}).join("; ")||"one friendly model";
-    btn.disabled=true;msg.textContent="Claude đang viết cảnh quảng cáo…";
+    btn.disabled=true;msg.textContent="Thong68ai đang viết cảnh quảng cáo…";
     try{
       var arr=await sample.json("You are an award-winning commercial director and cinematographer writing a SILENT product advertisement for short-form video (TikTok, Reels). There is no dialogue, no voice-over and no on-screen text: the story is told only through visuals, motion and music. Use ONLY the product description below and do not invent specs, prices, claims or ingredients. Write exactly "+n+" scenes of "+d+" seconds each, as one continuous ad with a clear arc: scene 1 is a scroll-stopping opening that shows the product in the model's hands within the first seconds; the middle scenes show the model presenting, using and appreciating the product from different angles; the last scene is a satisfying hero ending with the product clearly in frame. Style: "+tone+". Craft rules: (1) the model physically holds, shows, opens, applies or uses the product in every scene, with the label and logo facing the camera, product shown exactly as described and never redesigned; (2) vary shot size and angle between scenes (wide, medium, close-up, macro detail, over-the-shoulder, low angle) and keep one camera move per scene (push-in, slow pull-back, orbit, tilt, lateral slide, rack focus); (3) the model's mouth stays closed or in a soft smile, expressions are shown with eyes, small nods and gestures, never speaking; (4) keep the same model, outfit, location family and lighting in every scene so the video stays consistent; (5) connect scenes with a specific cinematic transition chosen from: match cut on the product, whip pan, hand wipe across the lens, light flare, object pass-through, focus pull, or a smooth push-through. The last scene has no transition. Model(s): "+who+". Product: "+(S.product||"").trim()+(S.look?" Appearance: "+S.look:"")+". "+(S.fx==="1"?"Also give for each scene fx: a short 3D motion-graphic accent that suits the visual (floating 3D elements, animated icons, glowing outlines around the product), at most 15 words, with no readable text. ":"")+"Return ONLY a JSON array of "+n+" objects with these fields: camera (shot size, angle and one camera move, at most 14 words), place (location and lighting, at most 14 words), beats (array of exactly 3 short English strings of at most 12 words, for the first, middle and last part of the scene, describing visible action with the product), trans (the transition into the next scene, at most 12 words, empty string for the last scene)"+(S.fx==="1"?", fx":"")+".",{cache:false});
       if(!Array.isArray(arr)||!arr.length)throw {code:"bad"};
       S.scenes=arr.slice(0,n).map(function(x){var bt=Array.isArray(x.beats)?x.beats.map(String).filter(Boolean).slice(0,3):[];return{id:uid(),place:String(x.place||""),action:bt.join(" "),beats:bt,camera:String(x.camera||""),dialog:"",fx:String(x.fx||""),trans:String(x.trans||""),chars:S.chars.map(function(c){return c.id}),prod:true}});
       S.src="scenes";S.ai={};save();renderScenes();renderOut();msg.textContent="Xong, kéo xuống xem từng cảnh."
-    }catch(e){msg.textContent=(e&&e.code==="no_points")?"Hết điểm, hãy mua thêm điểm.":(e&&e.code==="not_granted")?"Bạn chưa cho phép dùng Claude.":"Chưa viết được ("+((e&&e.code)||(e&&e.name)||"lỗi")+"), thử lại sau."}
+    }catch(e){msg.textContent=(e&&e.code==="no_points")?"Hết điểm, hãy mua thêm điểm.":(e&&e.code==="not_granted")?"Bạn chưa cho phép dùng Thong68ai.":"Chưa viết được ("+((e&&e.code)||(e&&e.name)||"lỗi")+"), thử lại sau."}
     btn.disabled=false;
   };
 })();
@@ -644,7 +644,7 @@ $("fxTog").addEventListener("click",function(){S.fx=S.fx==="1"?"0":"1";save();pm
   btn.style.display="";
   btn.onclick=async function(){
     if(!S.scenes.length){msg.textContent="Hãy thêm cảnh trước.";return}
-    btn.disabled=true;msg.textContent="Claude đang viết…";
+    btn.disabled=true;msg.textContent="Thong68ai đang viết…";
     var L=buildLong(),n=L.length;
     try{
       var arr=await sample.json("You write prompts for an AI video generator (Veo). Below are "+n+" scenes. For each scene write ONE prompt of 30 to 45 words (count carefully), in English, as a single flowing paragraph with no labels and no time marks. Keep each character's fixed appearance words as given, repeat the same style words in every scene, include product details when a product is listed, keep any dialogue in its original language inside quotation marks, and for scenes after the first imply continuity with the previous scene. Return ONLY a JSON array of "+n+" strings.\n\n"+L.map(function(t,i){return "SCENE "+(i+1)+":\n"+t}).join("\n\n"),{cache:false});
@@ -652,7 +652,7 @@ $("fxTog").addEventListener("click",function(){S.fx=S.fx==="1"?"0":"1";save();pm
       S.ai=S.ai||{};
       S.scenes.forEach(function(s,i){S.ai[s.id]={k:L[i],t:String(arr[i]).trim()}});
       save();renderOut();msg.textContent="Xong.";
-    }catch(e){msg.textContent=(e&&e.code==="no_points")?"Hết điểm, hãy mua thêm điểm.":(e&&e.code==="not_granted")?"Bạn chưa cho phép dùng Claude.":"Chưa viết được ("+((e&&e.code)||(e&&e.name)||"lỗi")+"), thử lại sau."}
+    }catch(e){msg.textContent=(e&&e.code==="no_points")?"Hết điểm, hãy mua thêm điểm.":(e&&e.code==="not_granted")?"Bạn chưa cho phép dùng Thong68ai.":"Chưa viết được ("+((e&&e.code)||(e&&e.name)||"lỗi")+"), thử lại sau."}
     btn.disabled=false;
   };
 })();
@@ -671,7 +671,7 @@ $("fxTog").addEventListener("click",function(){S.fx=S.fx==="1"?"0":"1";save();pm
       $("product").value=S.product;save();renderOut();
       msg.textContent=S.pimg?"Đã đọc chữ từ ảnh mô tả, bạn có thể sửa lại.":"Đã đọc chữ từ ảnh mô tả. Nhớ chọn Ảnh tham chiếu sản phẩm (hũ/chai thật) ở bên dưới.";
       if(window.genReview)window.genReview();
-    }catch(err){msg.textContent=(err&&err.code==="no_points")?"Hết điểm, hãy mua thêm điểm.":(err&&err.code==="not_granted")?"Bạn chưa cho phép dùng Claude.":"Không đọc được ảnh, thử ảnh khác."}
+    }catch(err){msg.textContent=(err&&err.code==="no_points")?"Hết điểm, hãy mua thêm điểm.":(err&&err.code==="not_granted")?"Bạn chưa cho phép dùng Thong68ai.":"Không đọc được ảnh, thử ảnh khác."}
     e.target.value="";
   });
 })();
