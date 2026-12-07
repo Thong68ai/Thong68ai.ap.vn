@@ -69,6 +69,8 @@ body.lite .adv{display:none!important}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:15px;text-align:left}
 .kv b{word-break:break-all;text-align:right}
 @media(max-width:480px){.s2{display:none}}
+pre.cl{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;cursor:pointer}
+.tg{background:transparent;color:var(--ac);border:0;padding:4px 2px;min-height:36px;font-size:15px;font-weight:600;text-align:left}
 #authBox{flex-direction:column;gap:14px;background:#14110f;overflow:hidden}
 #authBox .bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #authBox .bg i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75;will-change:transform}
@@ -422,14 +424,21 @@ function renderOut(){
   if(S.fx==="1"&&rv[sel].parts.some(function(p){return!p.fx}))h+='<p class="s" style="color:var(--ac)">Content này chưa có hiệu ứng 3D. Hãy bấm Viết content ở mục Content review để tạo lại.</p>';
   h+=o.map(function(t,i){
     var tag=(i===0&&S.rvh?' · Hook':'')+(i===o.length-1&&o.length>1?' · Kết':'');
-    return '<div class="item"><div class="row"><b>Phần '+(i+1)+' · '+(i*d)+'–'+((i+1)*d)+'s'+tag+'</b><span class="s" style="margin:0">'+wc(t)+' từ · thoại '+wc(rv[sel].parts[i]?rv[sel].parts[i].say:"")+'/'+Math.round(d*4)+'</span></div>'+refsTag(null)+'<pre>'+esc(t)+'</pre><button data-copy="'+i+'">Sao chép phần '+(i+1)+'</button></div>'}).join('');
+    return '<div class="item"><div class="row"><b>Phần '+(i+1)+' · '+(i*d)+'–'+((i+1)*d)+'s'+tag+'</b><span class="s" style="margin:0">'+wc(t)+' từ · thoại '+wc(rv[sel].parts[i]?rv[sel].parts[i].say:"")+'/'+Math.round(d*4)+'</span></div>'+refsTag(null)+prx("p"+i,t)+'<button data-copy="'+i+'">Sao chép phần '+(i+1)+'</button></div>'}).join('');
   box.innerHTML=h;
 }
+var OPEN={};
+function prx(key,t){var o=!!OPEN[key];return '<pre class="'+(o?'':'cl')+'" data-pk="'+key+'">'+esc(t)+'</pre><button class="tg" data-tg="'+key+'">'+(o?'▲ Thu gọn':'▼ Xem đầy đủ')+'</button>'}
+document.addEventListener("click",function(e){
+  var pr=e.target.closest("pre[data-pk]"),b=e.target.closest("[data-tg]"),key=b?b.getAttribute("data-tg"):(pr?pr.getAttribute("data-pk"):null);
+  if(!key)return;
+  var p2=document.querySelector('pre[data-pk="'+key+'"]'),t2=document.querySelector('[data-tg="'+key+'"]');if(!p2)return;
+  var open=p2.classList.contains("cl");OPEN[key]=open;p2.classList.toggle("cl",!open);if(t2)t2.textContent=open?"▲ Thu gọn":"▼ Xem đầy đủ"});
 function renderOutV(){
   var o=build(),L=buildLong(),d=+S.dur||10;
   $("out").innerHTML=(o.length?lockNote():'')+(!(S.look||"").trim()&&o.length?'<p class="s" style="color:var(--ac)">Chưa có ngoại hình sản phẩm: hãy chọn Ảnh tham chiếu sản phẩm ở mục 1.</p>':'')+o.map(function(t,i){
     var dm=S.pm==="d",n=wc(t),ok=dm||(n>=30&&n<=95),a=S.ai&&S.ai[S.scenes[i].id],byAI=a&&a.k===L[i];
-    return '<div class="item"><div class="row"><b>Cảnh '+(i+1)+' · '+(i*d)+'–'+((i+1)*d)+'s</b><span class="s" style="margin:0;color:'+(ok?'var(--mut)':'var(--ac)')+'">'+n+' từ'+(byAI&&!dm?' · Claude':'')+(!dm&&n<30?' (cần thêm chi tiết)':'')+(dm&&!S.scenes[i].dialog?' · chưa có lời thoại':'')+(dm&&S.scenes[i].dialog?' · thoại '+wc(S.scenes[i].dialog)+'/'+Math.round(d*4):'')+'</span></div>'+refsTag(S.scenes[i])+'<pre>'+esc(t)+'</pre><button data-copy="'+i+'">Sao chép cảnh '+(i+1)+'</button></div>'}).join("")||'<p class="s">Thêm cảnh để xem prompt.</p>';
+    return '<div class="item"><div class="row"><b>Cảnh '+(i+1)+' · '+(i*d)+'–'+((i+1)*d)+'s</b><span class="s" style="margin:0;color:'+(ok?'var(--mut)':'var(--ac)')+'">'+n+' từ'+(byAI&&!dm?' · Claude':'')+(!dm&&n<30?' (cần thêm chi tiết)':'')+(dm&&!S.scenes[i].dialog?' · chưa có lời thoại':'')+(dm&&S.scenes[i].dialog?' · thoại '+wc(S.scenes[i].dialog)+'/'+Math.round(d*4):'')+'</span></div>'+refsTag(S.scenes[i])+prx("c"+i,t)+'<button data-copy="'+i+'">Sao chép cảnh '+(i+1)+'</button></div>'}).join("")||'<p class="s">Thêm cảnh để xem prompt.</p>';
 }
 function copy(t,btn){
   var done=function(){var o=btn.textContent;btn.textContent="Đã chép ✓";setTimeout(function(){btn.textContent=o},1200)};
