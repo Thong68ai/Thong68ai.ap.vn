@@ -548,6 +548,15 @@ async function handleHelp(req, res) {
 }
 
 // Mỗi "việc" (job) chỉ tính điểm một lần, các lần thử lại / viết bù trong cùng việc là miễn phí; nếu việc thất bại thì trang gọi hoàn điểm.
+// Đọc ảnh tham chiếu (sản phẩm / nhân vật) miễn phí điểm, giới hạn mỗi tài khoản mỗi ngày. Đặt FREE_IMG_READS_DAY=0 để tính điểm lại.
+const FREE_IMG_READS = numEnv('FREE_IMG_READS_DAY', 40);
+const IMG_READS = new Map();
+function freeReadOk(uid) {
+  const day = new Date().toISOString().slice(0, 10), r = IMG_READS.get(uid);
+  if (!r || r.day !== day) { IMG_READS.set(uid, { day, n: 1 }); return true; }
+  if (r.n >= FREE_IMG_READS) return false;
+  r.n++; return true;
+}
 const JOBS = new Map();
 const REFUNDS = new Map();
 function jobGc() { const t = Date.now() - 20 * 60 * 1000; for (const [k, v] of JOBS) if (v.t < t) JOBS.delete(k); }
@@ -602,6 +611,8 @@ async function handleSample(req, res) {
 
   if (!allowDay()) return sendJson(res, 429, { error: 'daily_limit' });
   let left;
+  const isRead = !!user && FREE_IMG_READS > 0 && images.length === 1 && prompt.length < 1200 && /^(Describe only the physical product packaging|Describe the visible appearance of the person)/.test(prompt);
+  const freeRead = isRead && freeReadOk(user.id);
   const jkey = jobId0 ? user.id + ':' + jobId0 : '';
   let job = jkey ? JOBS.get(jkey) : null;
   let free = false;
@@ -610,7 +621,7 @@ async function handleSample(req, res) {
     const paid = await job.p;
     if (paid < 0) return sendJson(res, 402, { error: 'no_points' });
     free = true;
-  } else if (user && COST_CLAUDE > 0) {
+  } else if (user && COST_CLAUDE > 0 && !freeRead) {
     const p = db.spend(user.id, COST_CLAUDE, 'claude');
     if (jkey) { jobGc(); job = { paid: COST_CLAUDE, okCount: 0, refunded: false, t: Date.now(), p }; JOBS.set(jkey, job); }
     left = await p;
@@ -622,7 +633,7 @@ async function handleSample(req, res) {
     sendJson(res, 200, { text, points: left });
   } catch (e) {
     console.error('Claude lỗi:', (e && (e.code || e.name || e.message)) || e);
-    if (user && COST_CLAUDE > 0 && !(job && (free || job.okCount || job.refunded))) { if (job) job.refunded = true; await db.add(user.id, COST_CLAUDE, 'refund claude', null).catch((x) => console.error('Hoàn điểm lỗi:', x.message)); }
+    if (user && COST_CLAUDE > 0 && !freeRead && !(job && (free || job.okCount || job.refunded))) { if (job) job.refunded = true; await db.add(user.id, COST_CLAUDE, 'refund claude', null).catch((x) => console.error('Hoàn điểm lỗi:', x.message)); }
     if (e && e.name === 'AbortError') return sendJson(res, 504, { error: 'timeout' });
     sendJson(res, (e && e.status) || 502, { error: (e && e.code) || 'upstream' });
   }
