@@ -547,6 +547,27 @@ async function handleHelp(req, res) {
   }
 }
 
+// Mỗi "việc" (job) chỉ tính điểm một lần, các lần thử lại / viết bù trong cùng việc là miễn phí; nếu việc thất bại thì trang gọi hoàn điểm.
+const JOBS = new Map();
+const REFUNDS = new Map();
+function jobGc() { const t = Date.now() - 20 * 60 * 1000; for (const [k, v] of JOBS) if (v.t < t) JOBS.delete(k); }
+async function handleRefund(req, res) {
+  if (!ACCOUNTS) return sendJson(res, 200, { ok: true });
+  const user = await authUser(req);
+  if (!user) return sendJson(res, 401, { error: 'login' });
+  let body; try { body = JSON.parse(await readBody(req)); } catch (e) { return sendJson(res, 400, { error: 'bad_request' }); }
+  const key = user.id + ':' + String((body && body.job) || '').slice(0, 40);
+  const j = JOBS.get(key);
+  if (!j || j.refunded || !j.paid) return sendJson(res, 200, { ok: true, refunded: 0 });
+  // chặn lạm dụng: tối đa 6 lần hoàn trong 1 giờ cho mỗi tài khoản
+  const rk = 'rf:' + user.id, now = Date.now(), arr = (REFUNDS.get(rk) || []).filter((x) => x > now - 3600000);
+  if (arr.length >= 6) return sendJson(res, 200, { ok: true, refunded: 0 });
+  arr.push(now); REFUNDS.set(rk, arr);
+  j.refunded = true;
+  const left = await db.add(user.id, j.paid, 'refund claude job', null).catch((x) => { console.error('Hoàn điểm lỗi:', x.message); return null; });
+  sendJson(res, 200, { ok: true, refunded: j.paid, points: typeof left === 'number' ? left : undefined });
+}
+
 async function handleSample(req, res) {
   if (!API_KEY) return sendJson(res, 503, { error: 'not_configured' });
   let user = null;
@@ -580,15 +601,21 @@ async function handleSample(req, res) {
 
   if (!allowDay()) return sendJson(res, 429, { error: 'daily_limit' });
   let left;
-  if (user && COST_CLAUDE > 0) {
+  const jobId = user && typeof body.job === 'string' && /^[A-Za-z0-9_-]{4,40}$/.test(body.job) ? body.job : '';
+  const jkey = jobId ? user.id + ':' + jobId : '';
+  let job = jkey ? JOBS.get(jkey) : null;
+  const free = !!(job && job.paid && !job.refunded);
+  if (!free && user && COST_CLAUDE > 0) {
     left = await db.spend(user.id, COST_CLAUDE, 'claude');
     if (left < 0) return sendJson(res, 402, { error: 'no_points' });
+    if (jkey) { jobGc(); job = { paid: COST_CLAUDE, ok: false, refunded: false, t: Date.now() }; JOBS.set(jkey, job); }
   }
   try {
     const text = await callClaude(prompt, images);
+    if (job) job.ok = true;
     sendJson(res, 200, { text, points: left });
   } catch (e) {
-    if (user && COST_CLAUDE > 0) await db.add(user.id, COST_CLAUDE, 'refund claude', null).catch((x) => console.error('Hoàn điểm lỗi:', x.message));
+    if (!free && user && COST_CLAUDE > 0) { if (job) job.refunded = true; await db.add(user.id, COST_CLAUDE, 'refund claude', null).catch((x) => console.error('Hoàn điểm lỗi:', x.message)); }
     if (e && e.name === 'AbortError') return sendJson(res, 504, { error: 'timeout' });
     sendJson(res, (e && e.status) || 502, { error: (e && e.code) || 'upstream' });
   }
@@ -605,6 +632,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, configured: !!API_KEY, needsCode: !ACCOUNTS && !!ACCESS_CODE, images: !!OPENAI_KEY, accounts: ACCOUNTS, freePoints: ACCOUNTS ? FREE_POINTS : 0, zalo: HELP_ZALO, helpDaily: HELP_DAILY });
     }
     if (req.method === 'POST' && p === '/api/sample') return await handleSample(req, res);
+    if (req.method === 'POST' && p === '/api/sample/refund') return await handleRefund(req, res);
     if (req.method === 'POST' && p === '/api/image') return await handleImage(req, res);
     if (req.method === 'POST' && p === '/api/help') return await handleHelp(req, res);
     if (ACCOUNTS) {
