@@ -12,7 +12,7 @@ const API_KEY = process.env.ANTHROPIC_API_KEY || '';
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
 const BASE = (process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/+$/, '');
 const ACCESS_CODE = process.env.ACCESS_CODE || '';
-const HOURLY_PER_IP = Number(process.env.RATE_LIMIT_PER_HOUR) || 30;
+const HOURLY_PER_IP = Number(process.env.RATE_LIMIT_PER_HOUR) || 60;
 const DAILY_TOTAL = Number(process.env.DAILY_LIMIT) || 500;
 
 // Tạo ảnh (OpenAI). Tuỳ chọn: chỉ bật khi có OPENAI_API_KEY.
@@ -68,7 +68,7 @@ const MAX_BODY = 8 * 1024 * 1024;
 const MAX_IMAGES = 3;
 const MAX_IMAGE_B64 = 4 * 1024 * 1024;
 const MAX_PROMPT = 40000;
-const MAX_TOKENS = 8192;
+const MAX_TOKENS = 12000;
 
 const INDEX = fs.readFileSync(path.join(__dirname, 'index.html'));
 
@@ -574,7 +574,6 @@ async function handleSample(req, res) {
   if (ACCOUNTS) {
     user = await authUser(req);
     if (!user) return sendJson(res, 401, { error: 'login' });
-    if (!allowIp('u:' + user.id)) return sendJson(res, 429, { error: 'rate_limited' });
   } else {
     if (!allowIp(clientIp(req))) return sendJson(res, 429, { error: 'rate_limited' });
     if (!codeOk(req)) return sendJson(res, 401, { error: 'bad_code' });
@@ -583,6 +582,8 @@ async function handleSample(req, res) {
   let body;
   try { body = JSON.parse(await readBody(req)); }
   catch (e) { return sendJson(res, (e && e.status) || 400, { error: (e && e.code) || 'bad_request' }); }
+  const jobId0 = user && typeof body.job === 'string' && /^[A-Za-z0-9_-]{4,40}$/.test(body.job) ? body.job : '';
+  if (user && !(jobId0 && JOBS.has(user.id + ':' + jobId0)) && !allowIp('u:' + user.id)) return sendJson(res, 429, { error: 'rate_limited' });
 
   const prompt = body && typeof body.prompt === 'string' ? body.prompt : '';
   if (!prompt || prompt.length > MAX_PROMPT) {
@@ -601,21 +602,27 @@ async function handleSample(req, res) {
 
   if (!allowDay()) return sendJson(res, 429, { error: 'daily_limit' });
   let left;
-  const jobId = user && typeof body.job === 'string' && /^[A-Za-z0-9_-]{4,40}$/.test(body.job) ? body.job : '';
-  const jkey = jobId ? user.id + ':' + jobId : '';
+  const jkey = jobId0 ? user.id + ':' + jobId0 : '';
   let job = jkey ? JOBS.get(jkey) : null;
-  const free = !!(job && job.paid && !job.refunded);
-  if (!free && user && COST_CLAUDE > 0) {
-    left = await db.spend(user.id, COST_CLAUDE, 'claude');
-    if (left < 0) return sendJson(res, 402, { error: 'no_points' });
-    if (jkey) { jobGc(); job = { paid: COST_CLAUDE, ok: false, refunded: false, t: Date.now() }; JOBS.set(jkey, job); }
+  let free = false;
+  if (job) {
+    // cùng một việc: chờ lần tính điểm đầu tiên xong, các lần sau miễn phí
+    const paid = await job.p;
+    if (paid < 0) return sendJson(res, 402, { error: 'no_points' });
+    free = true;
+  } else if (user && COST_CLAUDE > 0) {
+    const p = db.spend(user.id, COST_CLAUDE, 'claude');
+    if (jkey) { jobGc(); job = { paid: COST_CLAUDE, okCount: 0, refunded: false, t: Date.now(), p }; JOBS.set(jkey, job); }
+    left = await p;
+    if (left < 0) { if (jkey) JOBS.delete(jkey); return sendJson(res, 402, { error: 'no_points' }); }
   }
   try {
     const text = await callClaude(prompt, images);
-    if (job) job.ok = true;
+    if (job) job.okCount++;
     sendJson(res, 200, { text, points: left });
   } catch (e) {
-    if (!free && user && COST_CLAUDE > 0) { if (job) job.refunded = true; await db.add(user.id, COST_CLAUDE, 'refund claude', null).catch((x) => console.error('Hoàn điểm lỗi:', x.message)); }
+    console.error('Claude lỗi:', (e && (e.code || e.name || e.message)) || e);
+    if (user && COST_CLAUDE > 0 && !(job && (free || job.okCount || job.refunded))) { if (job) job.refunded = true; await db.add(user.id, COST_CLAUDE, 'refund claude', null).catch((x) => console.error('Hoàn điểm lỗi:', x.message)); }
     if (e && e.name === 'AbortError') return sendJson(res, 504, { error: 'timeout' });
     sendJson(res, (e && e.status) || 502, { error: (e && e.code) || 'upstream' });
   }
