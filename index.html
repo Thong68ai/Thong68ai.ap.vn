@@ -139,6 +139,13 @@ pre{border-radius:12px}
 header.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:480px){.hl{display:none}header.top h1{font-size:17px}header.top{gap:6px;padding-left:12px;padding-right:12px}.hbtn{gap:6px}}
 
+
+#imgPage{display:none}body.img #imgPage{display:block}#imgPage .pg{max-width:720px;margin:0 auto;padding:14px 14px 96px}
+body.img #hub{display:none}
+.gcats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.gcat{text-align:left;background:var(--in);border:2px solid var(--bd);border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--tx);font:inherit;display:flex;flex-direction:column;gap:2px}
+.gcat b{font-size:15px}.gcat span{font-size:12.5px;color:var(--mut);line-height:1.35}
+.gcat.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--card))}
 /* ===== Trang chủ chọn công cụ ===== */
 main{display:none}body.tool main{display:block}
 #hub{max-width:980px;margin:0 auto;padding:18px 14px 96px}
@@ -160,8 +167,38 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <body>
 <header class="top"><div><h1>Bộ tạo prompt video</h1><div class="s2">Nhập sản phẩm → chọn content → sao chép prompt</div></div><div class="hbtn"><button class="g" id="hpBtn" aria-label="Trợ giúp">❓<span class="hl"> Trợ giúp</span></button><button class="g" id="ptBtn" style="display:none"></button><button class="g" id="hmBtn" aria-label="Trang chủ" style="display:none">🏠<span class="hl"> Trang chủ</span></button><button class="g" id="advBtn">⚙ Nâng cao</button></div></header>
 <div id="hub"><div class="hh">Công cụ sáng tạo</div><p class="hs">Chọn công cụ bạn muốn dùng. Điểm của bạn dùng chung cho mọi công cụ.</p><div class="hgrid" id="hubGrid"></div></div>
+<div id="imgPage"><div class="pg"><p class="s" id="imgOff" style="display:none">Tính năng tạo ảnh chưa được bật trên máy chủ (thiếu khoá OpenAI).</p><section id="imgSec" data-k="img" style="display:none">
+<h2><i class="ic">🖼️</i>Tạo ảnh quảng cáo</h2>
+<p class="s" id="gIntro"></p>
+<label>Loại ảnh</label>
+<div class="gcats" id="gCats"></div>
+<div class="two">
+<div><label>Ảnh sản phẩm</label><div class="pickbox"><img id="gpView" class="thumb big" alt="" style="display:none"><label class="chip" style="margin:0">📷 Chọn ảnh<input type="file" accept="image/*" id="gpFile" style="display:none"></label></div></div>
+<div><label>Ảnh người mẫu <span class="s" style="margin:0">(không bắt buộc)</span></label><div class="pickbox"><img id="gmView" class="thumb big" alt="" style="display:none"><label class="chip" style="margin:0">📷 Chọn ảnh<input type="file" accept="image/*" id="gmFile" style="display:none"></label></div></div>
+</div>
+<p class="s" id="gSrc" style="margin:6px 0 0"></p>
+<label id="gLbK">Kiểu ảnh</label>
+<div class="chips" id="giChips"></div>
+<label id="gLbS">Bối cảnh</label>
+<div class="chips" id="goScene"></div>
+<label id="gLbL">Ánh sáng</label>
+<div class="chips" id="goLight"></div>
+<label id="gLbC">Góc chụp</label>
+<div class="chips" id="goCam"></div>
+<p class="s" id="gNoteTxt" style="margin:6px 0 0"></p>
+<label>Mô tả thêm (bối cảnh, trang phục… không bắt buộc)</label>
+<input id="gNote" placeholder="VD: trong phòng khách sáng, áo sơ mi trắng">
+<div class="two">
+<div><label>Số ảnh</label><select id="gN"><option>1</option><option selected>2</option><option>3</option></select></div>
+<div><label>Chất lượng</label><select id="gQ"><option value="low">Nhanh</option><option value="medium" selected>Chuẩn</option><option value="high">Đẹp nhất</option></select></div>
+</div>
+<div class="row" style="justify-content:flex-start;margin-top:12px"><button id="gBtn">🎨 Tạo ảnh</button><span class="s" id="gMsg" style="margin:0"></span></div>
+<p class="s" id="gCost" style="margin:8px 0 0"></p>
+<div class="gal" id="gOut"></div>
+<div id="gGoBox" style="display:none;margin-top:10px"><button id="gGoVid">🎬 Sang Tạo prompt video →</button></div>
+</section></div></div>
 <main>
-<p class="s" id="noAi" style="display:none">Phiên bản không có Thong68ai: bạn tự nhập mô tả sản phẩm, nhân vật và các cảnh (kèm lời thoại ở mục 5). Các nút đọc ảnh và viết content tự động bị ẩn.</p>
+<p class="s" id="noAi" style="display:none">Phiên bản không có Thong68ai: bạn tự nhập mô tả sản phẩm, nhân vật và các cảnh (kèm lời thoại ở mục 4). Các nút đọc ảnh và viết content tự động bị ẩn.</p>
 
 <section data-k="prod">
 <h2><i class="ic">📦</i>1. Sản phẩm</h2>
@@ -175,36 +212,10 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="g" id="plockBtn">🔒 Khoá sản phẩm</button><button class="g" id="newProd">+ Sản phẩm mới</button><span class="s" id="npMsg" style="margin:0"></span></div>
 </section>
 
-<section id="imgSec" data-k="img" style="display:none">
-<h2><i class="ic">🖼️</i>2. Tạo ảnh review mẫu</h2>
-<p class="s">Tải ảnh sản phẩm và ảnh người mẫu, app tạo ảnh người mẫu cầm sản phẩm. Chọn một ảnh, app tự nhận diện và khoá nhân vật, sản phẩm.</p>
-<div class="two">
-<div><label>Ảnh sản phẩm</label><div class="pickbox"><img id="gpView" class="thumb big" alt="" style="display:none"><label class="chip" style="margin:0">📷 Chọn ảnh<input type="file" accept="image/*" id="gpFile" style="display:none"></label></div></div>
-<div><label>Ảnh người mẫu</label><div class="pickbox"><img id="gmView" class="thumb big" alt="" style="display:none"><label class="chip" style="margin:0">📷 Chọn ảnh<input type="file" accept="image/*" id="gmFile" style="display:none"></label></div></div>
-</div>
-<p class="s" id="gSrc" style="margin:6px 0 0"></p>
-<label>Kiểu ảnh</label>
-<div class="chips" id="giChips"><span class="chip on" data-gi="0">Cầm sản phẩm giới thiệu</span><span class="chip" data-gi="1">Đang dùng thử</span><span class="chip" data-gi="2">Sản phẩm trên bàn</span><span class="chip" data-gi="3">Mở hộp</span></div>
-<label>Bối cảnh</label>
-<div class="chips" id="goScene"></div>
-<label>Ánh sáng</label>
-<div class="chips" id="goLight"></div>
-<label>Góc chụp</label>
-<div class="chips" id="goCam"></div>
-<p class="s" style="margin:6px 0 0">Chọn "Tự động" thì app tự chọn một kiểu hợp lý cho mỗi lần tạo. Ảnh luôn được tạo theo kiểu chụp bằng điện thoại, tự nhiên, không bóng bẩy.</p>
-<label>Mô tả thêm (bối cảnh, trang phục… không bắt buộc)</label>
-<input id="gNote" placeholder="VD: trong phòng khách sáng, áo sơ mi trắng">
-<div class="two">
-<div><label>Số ảnh</label><select id="gN"><option>1</option><option selected>2</option><option>3</option></select></div>
-<div><label>Chất lượng</label><select id="gQ"><option value="low">Nhanh</option><option value="medium" selected>Chuẩn</option><option value="high">Đẹp nhất</option></select></div>
-</div>
-<div class="row" style="justify-content:flex-start;margin-top:12px"><button id="gBtn">🎨 Tạo ảnh</button><span class="s" id="gMsg" style="margin:0"></span></div>
-<p class="s" id="gCost" style="margin:8px 0 0"></p>
-<div class="gal" id="gOut"></div>
-</section>
+
 
 <section data-k="set">
-<h2><i class="ic">✍️</i>3. Content, giọng nói và phong cách</h2>
+<h2><i class="ic">✍️</i>2. Content, giọng nói và phong cách</h2>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">
 <div><label>Loại video</label><select id="vtype"><option value="review">Review sản phẩm</option><option value="ad">Quảng cáo bán hàng</option><option value="vlog">Vlog</option><option value="story">Kể chuyện</option><option value="edu">Giáo dục</option><option value="short">Phim ngắn</option></select></div>
 <div><label>Phong cách</label><select id="stSel"><option value="">Tự nhập</option><option value="cine">Điện ảnh</option><option value="real">Chân thực</option><option value="d3">Hoạt hình 3D</option><option value="anime">Anime</option><option value="vn">Cổ trang Việt Nam</option><option value="vint">Vintage</option></select></div>
@@ -243,13 +254,13 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 </section>
 
 <section data-k="chars">
-<div class="row"><h2><i class="ic">🧑‍🎤</i>4. Nhân vật</h2><button class="g" id="addC">+ Thêm</button></div>
+<div class="row"><h2><i class="ic">🧑‍🎤</i>3. Nhân vật</h2><button class="g" id="addC">+ Thêm</button></div>
 <p class="s">Ảnh tham chiếu nhân vật dùng để tải lên Veo khi tạo video. Mô tả chữ bên dưới giúp giữ nhân vật giống nhau ở mọi clip.</p>
 <div id="chars"></div>
 </section>
 
 <section data-k="scenes">
-<div class="row"><h2><i class="ic">🎬</i>5. Các cảnh</h2><button class="g" id="addS">+ Thêm cảnh</button></div>
+<div class="row"><h2><i class="ic">🎬</i>4. Các cảnh</h2><button class="g" id="addS">+ Thêm cảnh</button></div>
 <details style="margin-bottom:10px">
 <summary>Dán lời thoại cả video, tự chia theo clip</summary>
 <textarea id="scriptIn" placeholder="Dán toàn bộ lời thoại. App tự chia thành các cảnh, mỗi cảnh tối đa 40 từ cho clip 10 giây."></textarea>
@@ -259,7 +270,7 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 </section>
 
 <section data-k="out">
-<div class="row"><h2><i class="ic">🚀</i>6. Prompt đầu ra</h2><button id="copyAll">Sao chép tất cả</button></div>
+<div class="row"><h2><i class="ic">🚀</i>5. Prompt đầu ra</h2><button id="copyAll">Sao chép tất cả</button></div>
 <p class="s">Mỗi cảnh một prompt, sao chép từng cái để dán vào công cụ tạo video.</p>
 <label>Kiểu prompt</label>
 <div class="chips" id="pmChips"><span class="chip on" data-pm="v">Prompt không lời</span><span class="chip" data-pm="d">Prompt có lời thoại</span></div>
@@ -299,9 +310,9 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <div id="hpGuide" style="margin-top:8px">
 <details class="hq" open><summary>Cách dùng trong 3 phút</summary><div><ol>
 <li><b>Mục 1:</b> nhập tên và mô tả sản phẩm, hoặc tải ảnh sản phẩm để tự đọc ngoại hình. Bấm 🔒 để khoá sản phẩm.</li>
-<li><b>Mục 2:</b> tải ảnh sản phẩm và ảnh người mẫu, bấm tạo ảnh review mẫu, rồi chọn ảnh ưng ý.</li>
-<li><b>Mục 3 và 5:</b> viết content (hoặc chọn Prompt không lời để tạo cảnh quảng cáo).</li>
-<li><b>Mục 6:</b> bấm Sao chép từng prompt, dán vào công cụ tạo video và tải ảnh tham chiếu theo thứ tự Image 1, Image 2.</li></ol></div></details>
+<li><b>Cần ảnh người mẫu cầm sản phẩm?</b> Về Trang chủ (nút 🏠), chọn Tạo ảnh quảng cáo → Review, tạo ảnh rồi bấm ✔ Chọn, sau đó quay lại đây.</li>
+<li><b>Mục 2 và 4:</b> viết content (hoặc chọn Prompt không lời để tạo cảnh quảng cáo).</li>
+<li><b>Mục 5:</b> bấm Sao chép từng prompt, dán vào công cụ tạo video và tải ảnh tham chiếu theo thứ tự Image 1, Image 2.</li></ol></div></details>
 <details class="hq"><summary>Prompt không lời và có lời thoại khác nhau thế nào?</summary><div><b>Không lời:</b> người mẫu cầm và giới thiệu sản phẩm, chuyển cảnh như quảng cáo, không nói. <b>Có lời thoại:</b> người mẫu nói theo content, chọn được giọng và vùng miền.</div></details>
 <details class="hq"><summary>Điểm là gì, tốn bao nhiêu?</summary><div>Mỗi lần đọc ảnh hoặc viết content tốn ít điểm, tạo ảnh tốn nhiều hơn tuỳ chất lượng (xem dưới nút tạo ảnh). Hết điểm thì bấm 💎 để mua, chuyển khoản xong điểm tự cộng sau vài giây.</div></details>
 <details class="hq"><summary>Chuyển khoản rồi mà chưa thấy điểm</summary><div>Chờ khoảng 1 phút. Nếu vẫn chưa có, hãy giữ ảnh chuyển khoản và bấm nút Liên hệ Zalo bên dưới để được kiểm tra.</div></details>
@@ -866,8 +877,8 @@ function openSec(k){var sec=document.querySelector('section[data-k="'+k+'"]');if
   updateSums();
 })();
 
-/* ---- Tạo ảnh review mẫu (cần OPENAI_API_KEY trên máy chủ) ---- */
-var G={list:[]};
+/* ---- Tạo ảnh quảng cáo (cần OPENAI_API_KEY trên máy chủ) ---- */
+var G={list:[],cat:"review"};
 var GSIZE={"9:16":"1024x1536","16:9":"1536x1024","1:1":"1024x1024"};
 var GK=["holds the product in one hand at chest height, turned toward the camera so the label is clearly visible, friendly smile, looking at the camera",
 "is trying out the product and using it naturally, with the product clearly visible in frame",
@@ -878,7 +889,7 @@ function gProdImg(){return S.gp||S.pimg||""}
 function gShow(){
   var a=gProdImg(),b=gModelImg(),pv=$("gpView"),mv=$("gmView");if(!pv)return;
   pv.src=a||"";pv.style.display=a?"":"none";mv.src=b||"";mv.style.display=b?"":"none";
-  var m=[];if(!S.gp&&S.pimg)m.push("ảnh sản phẩm lấy từ mục 1");if(!S.gm&&b)m.push("ảnh người mẫu lấy từ mục 4");
+  var m=[];if(!S.gp&&S.pimg)m.push("ảnh sản phẩm lấy từ công cụ Tạo prompt video");if(!S.gm&&b)m.push("ảnh người mẫu lấy từ nhân vật trong công cụ Tạo prompt video");
   $("gSrc").textContent=m.length?"("+m.join(", ")+")":"";
   document.querySelectorAll("#giChips .chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-gi")===String(S.gi||0))});
 }
@@ -890,11 +901,63 @@ var GO={
   cam:[["Tự động",""],["Tự chụp (selfie)","a handheld selfie taken with the phone front camera, arm slightly visible, slight wide-angle look"],["Người khác chụp","taken by a friend with a phone at eye level, slightly off-center framing"],["Chụp qua gương","a mirror selfie with the phone partly visible in the mirror"],["Cận cảnh sản phẩm","a close-up phone photo focused on the product and the hand holding it, shallow depth of field"]]
 };
 var GR="Make it look like a real photo taken on a recent smartphone, not a studio or CGI image: natural skin texture with visible pores, fine hair strands and flyaways, slight asymmetry, no plastic or over-smoothed skin, natural unretouched colors, mild sensor grain, slightly imperfect framing and focus, a few ordinary everyday objects in the background, realistic hands with five correct fingers, believable shadows and reflections. The product label text and logo must stay sharp and exactly like the reference. ";
-function gOpt(k){var o=GO[k],i=+(S["go"+k]||0);if(i>0&&o[i])return o[i][1];var pool=o.slice(1);return pool[Math.floor(Math.random()*pool.length)][1]}
-function gOptDraw(){["scene","light","cam"].forEach(function(k){
+
+var GCAT={
+ review:{n:"Review",ic:"📸",d:"Người mẫu cầm hoặc dùng sản phẩm, tự nhiên như khách thật chụp bằng điện thoại.",lk:"Kiểu ảnh",ls:"Bối cảnh",ll:"Ánh sáng",lc:"Góc chụp",
+  note:'Chọn "Tự động" thì app tự chọn một kiểu hợp lý cho mỗi lần tạo. Ảnh luôn được tạo theo kiểu chụp bằng điện thoại, tự nhiên, không bóng bẩy.',pick:true},
+ studio:{n:"Studio bán hàng",ic:"🛍️",d:"Ảnh sản phẩm sạch, sang để đăng sàn thương mại điện tử và quảng cáo.",lk:"Bố cục",ls:"Nền",ll:"Ánh sáng",lc:"Góc chụp",
+  base:"Create a premium commercial product advertising photo shot in a professional studio, polished and ready for an online store or ad.",
+  end:"Crisp focus on the label, professional retouching, clean composition with space around the product. No added text, letters or numbers, no watermark, no paper or leaflet.",
+  note:'Không có ảnh người mẫu cũng tạo được. Nếu thêm ảnh người mẫu, người mẫu sẽ xuất hiện cùng sản phẩm.',
+  kinds:[["Sản phẩm đứng giữa","The product stands upright and centered as the single hero with generous empty space around it."],["Trên bục sang trọng","The product sits on a stone or marble podium with a few subtle supporting props that match the product type."],["Kèm nguyên liệu","The product is surrounded by fresh ingredients or props that relate to what it is, arranged neatly."],["Đổ bóng nổi bật","The product with a bold long shadow in a graphic, minimal composition."],["Giọt nước, hiệu ứng","The product with a splash, droplets or floating elements that suggest freshness and motion."]],
+  opts:{scene:[["Tự động",""],["Nền trắng sạch","a seamless pure white background"],["Nền pastel","a seamless soft pastel background that complements the product colors"],["Nền gradient","a smooth two-tone gradient background"],["Đá cẩm thạch","a white marble surface with a softly blurred neutral background"],["Gỗ ấm","a warm natural wood surface with a soft blurred background"]],
+  light:[["Tự động",""],["Softbox mềm","large soft studio light with gentle shadows"],["Ánh sáng cứng","hard directional light with crisp defined shadows"],["Ngược sáng viền","backlight creating a luminous rim along the edges"],["Tối sang trọng","dark moody low-key lighting with a spotlight on the product"]],
+  cam:[["Tự động",""],["Chính diện","an eye-level straight-on front view"],["Nghiêng 45°","a 45 degree three-quarter angle"],["Từ trên xuống","a top-down flat lay view"],["Cận cảnh macro","a close-up macro shot highlighting texture and the label"],["Góc thấp hùng vĩ","a low-angle hero shot looking slightly up"]]}},
+ art:{n:"Nghệ thuật",ic:"🎨",d:"Biến sản phẩm thành tranh minh hoạ: sơn dầu, màu nước, pop art, 3D mềm…",lk:"Phong cách tranh",ls:"Bối cảnh",ll:"Màu chủ đạo",lc:"Bố cục",
+  base:"Create a striking artistic advertising illustration featuring the product as the hero.",
+  end:"The product label, logo and shape must stay accurate and readable even though the surroundings are stylized. No added text overlays, no watermark, no paper or leaflet.",
+  note:'Phần tranh chỉ biến hoá không gian xung quanh, bao bì sản phẩm vẫn giữ nguyên.',
+  kinds:[["Sơn dầu","Rendered as a rich oil painting with visible brush strokes and warm tones."],["Màu nước","Rendered as a soft watercolor illustration with gentle bleeding edges and paper texture."],["Minh hoạ phẳng","Rendered as a modern flat vector illustration with bold shapes and a limited palette."],["Pop art","Rendered as bold pop art with halftone dots, thick outlines and vivid contrasting colors."],["3D mềm dễ thương","Rendered as a cute soft 3D clay-style scene with rounded shapes and pastel lighting."],["Siêu thực mộng mơ","Rendered as a dreamy surreal composition with floating objects and impossible scale, in a polished digital art style."],["Art Deco sang trọng","Rendered as a luxurious Art Deco poster with gold geometric patterns and elegant symmetry."]],
+  opts:{scene:[["Tự động",""],["Vườn hoa","a lush flower garden"],["Không gian trừu tượng","an abstract space of flowing shapes"],["Thành phố thu nhỏ","a tiny miniature city"],["Thiên nhiên hoang dã","wild nature with rocks, water and plants"],["Vũ trụ sao","a starry cosmic sky"]],
+  light:[["Tự động",""],["Pastel dịu","a soft pastel color palette"],["Rực rỡ","a vibrant saturated color palette"],["Đen vàng sang trọng","a black and gold luxury color palette"],["Xanh lạnh","a cool blue color palette"],["Cam đỏ ấm","a warm orange and red color palette"]],
+  cam:[["Tự động",""],["Đối xứng trung tâm","a centered symmetrical composition"],["Chéo năng động","a dynamic diagonal composition"],["Cận cảnh lớn","a large close-up composition"],["Nhìn từ trên xuống","a top-down composition"]]}},
+ cine:{n:"Điện ảnh",ic:"🎞️",d:"Khung hình như cảnh phim quảng cáo: bokeh, ánh sáng điện ảnh, màu phim.",lk:"Cảnh phim",ls:"Bối cảnh",ll:"Màu và ánh sáng",lc:"Góc máy",
+  base:"Create a cinematic film still featuring the product as the hero, like a frame from a high-budget commercial film, with shallow depth of field, anamorphic bokeh, subtle film grain and a deliberate color grade.",
+  end:"Keep the product label sharp and accurate. No added text, letters or numbers, no subtitles, no watermark, no paper or leaflet.",
+  note:'Chọn tỉ lệ ảnh ở mục Nâng cao của Tạo prompt video (9:16, 16:9 hoặc 1:1). Ảnh ngang 16:9 cho cảm giác điện ảnh rõ hơn.',
+  kinds:[["Hero chính diện","The product is the hero, framed like a poster shot in a film scene with strong depth."],["Cận cảnh kịch tính","An extremely dramatic close-up of the product with sparkling light and sharp texture detail."],["Giữa khói hoặc mưa","The product in the middle of drifting mist or fine rain with glowing light behind it."],["Khoảnh khắc đời phim","A candid story moment where the product is part of the scene, as if captured mid-film, with background elements telling a story."],["Lơ lửng huyền bí","The product floating slightly above a surface with light rays and particles around it, mysterious and premium."]],
+  opts:{scene:[["Tự động",""],["Phố đêm mưa neon","a rainy city street at night with neon reflections on wet ground"],["Sa mạc hoàng hôn","a desert at sunset with long shadows and warm haze"],["Phòng tối sang trọng","a dark luxurious interior with velvet and brass details"],["Rừng sương sớm","a misty forest at dawn with soft god rays"],["Sân thượng thành phố","a rooftop above a glittering city skyline at blue hour"]],
+  light:[["Tự động",""],["Teal và cam","a teal and orange cinematic color grade"],["Noir tương phản","high contrast noir lighting with deep shadows"],["Ngược sáng giờ vàng","golden hour backlight with soft lens flare"],["Neon xanh hồng","cyan and magenta neon glow"]],
+  cam:[["Tự động",""],["Góc thấp hero","a low-angle hero shot"],["Anamorphic ngang tầm","an eye-level anamorphic wide frame with oval bokeh"],["Qua vai","an over-the-shoulder composition with a blurred foreground"],["Cực cận","an extreme close-up with very shallow depth of field"]]}}
+};
+function gCatKey(){return GCAT[S.gc]?S.gc:"review"}
+function gKinds(){var c=gCatKey();return c==="review"?[["Cầm sản phẩm giới thiệu",GK[0]],["Đang dùng thử",GK[1]],["Sản phẩm trên bàn",GK[2]],["Mở hộp",GK[3]]]:GCAT[c].kinds}
+function gOpts(){var c=gCatKey();return c==="review"?GO:GCAT[c].opts}
+function gCatDraw(){
+  var ks=Object.keys(GCAT),cur=gCatKey();
+  $("gCats").innerHTML=ks.map(function(k){var c=GCAT[k];return '<button class="gcat'+(k===cur?' on':'')+'" data-gc="'+k+'"><b>'+c.ic+' '+c.n+'</b><span>'+c.d+'</span></button>'}).join("");
+  var c=GCAT[cur];$("gIntro").textContent="Tải ảnh sản phẩm thật, app giữ nguyên bao bì và tạo ảnh quảng cáo theo loại bạn chọn.";
+  $("gLbK").textContent=c.lk;$("gLbS").textContent=c.ls;$("gLbL").textContent=c.ll;$("gLbC").textContent=c.lc;$("gNoteTxt").textContent=c.note;
+  gOptDraw();gDraw()}
+function gOpt(k){var o=gOpts()[k],i=+(S["go"+k]||0);if(i>0&&o[i])return o[i][1];var pool=o.slice(1);return pool[Math.floor(Math.random()*pool.length)][1]}
+function gOptDraw(){
+  $("giChips").innerHTML=gKinds().map(function(o,i){return '<span class="chip'+((+(S.gi||0))===i?' on':'')+'" data-gi="'+i+'">'+o[0]+'</span>'}).join("");
+  ["scene","light","cam"].forEach(function(k){
   var id="go"+k.charAt(0).toUpperCase()+k.slice(1);
-  $(id).innerHTML=GO[k].map(function(o,i){return '<span class="chip'+((+(S["go"+k]||0))===i?' on':'')+'" data-gok="'+k+'" data-goi="'+i+'">'+o[0]+'</span>'}).join("")})}
+  $(id).innerHTML=gOpts()[k].map(function(o,i){return '<span class="chip'+((+(S["go"+k]||0))===i?' on':'')+'" data-gok="'+k+'" data-goi="'+i+'">'+o[0]+'</span>'}).join("")})}
+function gPromptX(hasModel,ck){
+  var C=GCAT[ck],note=($("gNote").value||"").trim(),ks=C.kinds,kd=(ks[+S.gi||0]||ks[0])[1];
+  var p=C.base+" Image 1 is the real product: keep its exact shape, color, packaging, label text and logo unchanged and do not redesign it. ";
+  if(hasModel)p+="Image 2 is the model: keep the same face, hair, skin tone and outfit, and include the model naturally with the product. ";
+  p+=kd+" ";
+  var a=gOpt("scene"),b=gOpt("light"),c=gOpt("cam");
+  if(a)p+=(ck==="studio"?"Background: ":"Setting: ")+a+". ";
+  if(b)p+=(ck==="art"?"Colors: ":"Lighting: ")+b+". ";
+  if(c)p+=(ck==="art"?"Composition: ":"Camera: ")+c+". ";
+  if(note)p+="Extra details from the user: "+note+". ";
+  return p+C.end}
 function gPrompt(hasModel){
+  var ck=gCatKey();if(ck!=="review")return gPromptX(hasModel,ck);
   var note=($("gNote").value||"").trim(),i=+S.gi||0;
   var sk=stKey(),sty=(sk==="d3"||sk==="anime");
   var p=(sty?"Create a stylized product review illustration for social media. ":"Create a realistic social media product review photo, in the style of an authentic customer photo. ")+"Image 1 is the real product: keep its exact shape, color, packaging, label text and logo unchanged and do not redesign it. ";
@@ -907,7 +970,7 @@ function gPrompt(hasModel){
   return p+GR+"No studio lighting, no glossy retouching, no paper or leaflet, no added text overlays, no watermark.";
 }
 function gDraw(){
-  $("gOut").innerHTML=G.list.map(function(d,i){return '<div class="gi"><img data-gz="'+i+'" src="'+d+'" alt="Ảnh '+(i+1)+'"><div class="row"><button data-gsel="'+i+'">✔ Chọn</button><button class="g" data-gdl="'+i+'">⬇ Lưu ảnh</button></div></div>'}).join("");
+  $("gOut").innerHTML=G.list.map(function(d,i){return '<div class="gi"><img data-gz="'+i+'" src="'+d+'" alt="Ảnh '+(i+1)+'"><div class="row">'+(G.cat==="review"?'<button data-gsel="'+i+'">✔ Chọn</button>':'')+'<button class="g" data-gdl="'+i+'">⬇ Lưu ảnh</button></div></div>'}).join("");
 }
 async function gGen(){
   var m=$("gMsg"),btn=$("gBtn"),prod=gProdImg(),mod=gModelImg();
@@ -915,8 +978,8 @@ async function gGen(){
   var imgs=[prod];if(mod)imgs.push(mod);
   btn.disabled=true;m.textContent="Đang tạo ảnh, có thể mất 30–90 giây…";
   try{
-    G.list=await window.vbtImage({prompt:gPrompt(!!mod),images:imgs,size:GSIZE[S.ratio]||"1024x1536",quality:$("gQ").value,n:+$("gN").value});
-    gDraw();m.textContent="Xong. Bấm ✔ Chọn ở ảnh bạn thích.";
+    G.cat=gCatKey();G.list=await window.vbtImage({prompt:gPrompt(!!mod),images:imgs,size:GSIZE[S.ratio]||"1024x1536",quality:$("gQ").value,n:+$("gN").value});
+    gDraw();m.textContent=G.cat==="review"?"Xong. Bấm ✔ Chọn ở ảnh bạn thích để dùng cho video.":"Xong. Bấm ⬇ Lưu ảnh ở ảnh bạn thích.";
   }catch(e){
     var c=e&&e.code;
     m.textContent=c==="no_points"?"Hết điểm, hãy mua thêm điểm.":c==="not_granted"?"Bạn chưa nhập mã truy cập.":c==="rate_limited"?"Đã hết lượt tạo ảnh, thử lại sau.":c==="blocked"?"Ảnh bị từ chối do chính sách nội dung. Hãy đổi ảnh hoặc mô tả.":c==="timeout"?"Quá thời gian. Hãy chọn chất lượng Nhanh hoặc 1 ảnh.":c==="bad_key"?"Khoá OpenAI trên máy chủ không hợp lệ.":c==="no_credit"?"Tài khoản OpenAI hết tiền, hãy nạp thêm ở mục Billing của OpenAI.":c==="bad_model"?"Model tạo ảnh không dùng được. Hãy báo người quản trị cập nhật IMAGE_MODEL.":"Chưa tạo được ("+(c||"lỗi")+"), thử lại sau.";
@@ -925,7 +988,7 @@ async function gGen(){
 }
 async function gSave(i){
   var d=G.list[i];if(!d)return;
-  var png=d.indexOf("image/png")===5,f=dataToFile(d,"anh-review-"+(i+1)+(png?".png":".jpg"));
+  var png=d.indexOf("image/png")===5,f=dataToFile(d,"anh-"+(G.cat||"review")+"-"+(i+1)+(png?".png":".jpg"));
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}
   var url=URL.createObjectURL(f),a=document.createElement("a");a.href=url;a.download=f.name;document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(url)},4000);
@@ -934,7 +997,7 @@ async function gSave(i){
 async function gPick(i){
   var d=G.list[i],m=$("gMsg");if(!d)return;
   var c=S.chars[0];
-  if(c&&c.lock){m.textContent="Nhân vật đang khoá. Hãy mở khoá ở mục 4 rồi chọn lại.";toast("Nhân vật đang khoá, hãy mở khoá ở mục 4.");return}
+  if(c&&c.lock){m.textContent="Nhân vật đang khoá. Hãy mở khoá ở mục 3 của công cụ Tạo prompt video rồi chọn lại.";toast("Nhân vật đang khoá, hãy mở khoá ở mục 3 của Tạo prompt video.");return}
   m.textContent="Đang xử lý ảnh đã chọn…";
   var file=dataToFile(d,"review.jpg"),small=await shrinkP(file,640);
   if(!c){c={id:uid(),name:"Người mẫu",desc:"",img:""};S.chars.push(c)}
@@ -950,15 +1013,17 @@ async function gPick(i){
   if(!S.plock&&(S.look||"").trim()){S.plock=true;done.push("sản phẩm")}
   if(!c.lock&&(c.desc||"").trim().length>=12){c.lock=true;done.push("nhân vật")}
   applyLocks();save();renderChars();renderScenes();renderOut();
-  m.textContent=done.length?"Đã chọn ảnh, tự nhận diện và khoá "+done.join(" và ")+".":"Đã dùng ảnh làm tham chiếu nhân vật. Hãy kiểm tra mô tả ở mục 1 và 4 rồi bấm 🔒 khoá.";
-  toast(m.textContent);
+  m.textContent=done.length?"Đã chọn ảnh, tự nhận diện và khoá "+done.join(" và ")+".":"Đã dùng ảnh làm tham chiếu nhân vật. Hãy kiểm tra mô tả ở mục 1 và 3 của Tạo prompt video rồi bấm 🔒 khoá.";
+  toast(m.textContent);$("gGoBox").style.display="";
 }
 (function(){
-  fetch("/health").then(function(r){return r.json()}).then(function(h){if(h&&h.images)$("imgSec").style.display=""}).catch(function(){});
+  fetch("/health").then(function(r){return r.json()}).then(function(h){if(h&&h.images)$("imgSec").style.display="";else $("imgOff").style.display=""}).catch(function(){});
   $("gpFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;shrink(f,800,function(d){S.gp=d;save();gShow()});e.target.value=""});
   $("gmFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;shrink(f,800,function(d){S.gm=d;save();gShow()});e.target.value=""});
   ["goScene","goLight","goCam"].forEach(function(id){$(id).addEventListener("click",function(e){var c=e.target.closest("[data-gok]");if(!c)return;S["go"+c.getAttribute("data-gok")]=+c.getAttribute("data-goi");save();gOptDraw()})});
-  gOptDraw();
+  gCatDraw();
+  $("gCats").addEventListener("click",function(e){var b=e.target.closest("[data-gc]");if(!b)return;S.gc=b.getAttribute("data-gc");S.gi=0;S.goscene=0;S.golight=0;S.gocam=0;save();gCatDraw();gShow()});
+  $("gGoVid").onclick=function(){location.hash="#/prompt"};
   $("giChips").addEventListener("click",function(e){var c=e.target.closest("[data-gi]");if(!c)return;S.gi=+c.getAttribute("data-gi");save();gShow()});
   $("gBtn").onclick=gGen;
   $("gOut").addEventListener("click",function(e){
@@ -1138,7 +1203,7 @@ async function gPick(i){
    status: "open" (dùng được), "soon" (sắp có). go: tên trang trong app (#/go). url: mở liên kết ngoài. */
 var HUB=[
  {icon:"🎬",title:"Tạo prompt video",desc:"Viết content review và prompt cho Veo, Kling, Seedance, giữ nhân vật và sản phẩm nhất quán.",status:"open",go:"prompt",btn:"Bắt đầu",color:"#6d4aff"},
- {icon:"🖼️",title:"Tạo ảnh quảng cáo",desc:"Tạo ảnh sản phẩm đẹp để đăng bán.",status:"soon",color:"#10a37f"},
+ {icon:"🖼️",title:"Tạo ảnh quảng cáo",desc:"Tạo ảnh review, studio bán hàng, nghệ thuật, điện ảnh từ ảnh sản phẩm của bạn.",status:"open",go:"anh",btn:"Bắt đầu",color:"#10a37f"},
  {icon:"✂️",title:"Edit video",desc:"Ghép, cắt, thêm phụ đề cho video.",status:"soon",color:"#2f7bff"}
 ];
 (function(){
@@ -1152,11 +1217,11 @@ var HUB=[
     location.hash="#/"+(x.go||"")});
   g("hmBtn").onclick=function(){location.hash="#/"};
   function route(){
-    var p=location.hash.replace(/^#\/?/,"").split("?")[0],tool=p==="prompt";
-    document.body.classList.toggle("tool",tool);
-    g("hmBtn").style.display=tool?"":"none";g("advBtn").style.display=tool?"":"none";
+    var p=location.hash.replace(/^#\/?/,"").split("?")[0],tool=p==="prompt",img=p==="anh";
+    document.body.classList.toggle("tool",tool);document.body.classList.toggle("img",img);
+    g("hmBtn").style.display=(tool||img)?"":"none";g("advBtn").style.display=tool?"":"none";
     var h1=document.querySelector("header.top h1"),s2=document.querySelector("header.top .s2");
-    if(h1)h1.textContent=tool?TITLE:"Thong68ai";if(s2)s2.textContent=tool?SUB:"Chọn công cụ bạn muốn dùng";
+    if(h1)h1.textContent=tool?TITLE:img?"Tạo ảnh quảng cáo":"Thong68ai";if(s2)s2.textContent=tool?SUB:img?"Chọn loại ảnh → tải ảnh sản phẩm → tạo ảnh":"Chọn công cụ bạn muốn dùng";
     window.scrollTo(0,0)}
   window.addEventListener("hashchange",route);route();
 })();
