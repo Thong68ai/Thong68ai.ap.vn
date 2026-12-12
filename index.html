@@ -138,10 +138,28 @@ pre{border-radius:12px}
 #authBox .bg i:nth-child(4){background:#ff6fb1}
 header.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:480px){.hl{display:none}header.top h1{font-size:17px}header.top{gap:6px;padding-left:12px;padding-right:12px}.hbtn{gap:6px}}
+
+/* ===== Trang chủ chọn công cụ ===== */
+main{display:none}body.tool main{display:block}
+#hub{max-width:980px;margin:0 auto;padding:18px 14px 96px}
+body.tool #hub{display:none}
+body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
+#hub .hh{font-size:24px;font-weight:800;text-align:center;margin:6px 0 4px;letter-spacing:-.3px}
+#hub .hs{text-align:center;color:var(--mut);font-size:15px;margin:0 0 18px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.hcard{position:relative;display:flex;flex-direction:column;gap:6px;text-align:center;align-items:center;background:var(--card);border:2px solid var(--hc,var(--ac));border-radius:18px;padding:20px 16px 16px;cursor:pointer;color:var(--tx);font:inherit;box-shadow:0 6px 18px rgba(80,70,160,.08);transition:transform .15s,box-shadow .15s}
+.hcard:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(80,70,160,.16)}
+.hcard .hi{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--hc,var(--ac));color:#fff;margin-bottom:4px}
+.hcard b{font-size:17px;text-transform:uppercase;letter-spacing:.2px}
+.hcard .hd{font-size:14px;color:var(--mut);min-height:42px}
+.hcard .hb{margin-top:6px;border-top:1px solid var(--bd);padding-top:10px;width:100%;font-weight:700;font-size:14px;color:var(--hc,var(--ac))}
+.hcard.soon{opacity:.55;cursor:default;border-color:var(--bd);box-shadow:none}.hcard.soon:hover{transform:none;box-shadow:none}
+.hcard.soon .hi{background:var(--bd);color:var(--mut)}.hcard.soon .hb{color:var(--mut)}
 </style>
 </head>
 <body>
-<header class="top"><div><h1>Bộ tạo prompt video</h1><div class="s2">Nhập sản phẩm → chọn content → sao chép prompt</div></div><div class="hbtn"><button class="g" id="hpBtn" aria-label="Trợ giúp">❓<span class="hl"> Trợ giúp</span></button><button class="g" id="ptBtn" style="display:none"></button><button class="g" id="advBtn">⚙ Nâng cao</button></div></header>
+<header class="top"><div><h1>Bộ tạo prompt video</h1><div class="s2">Nhập sản phẩm → chọn content → sao chép prompt</div></div><div class="hbtn"><button class="g" id="hpBtn" aria-label="Trợ giúp">❓<span class="hl"> Trợ giúp</span></button><button class="g" id="ptBtn" style="display:none"></button><button class="g" id="hmBtn" aria-label="Trang chủ" style="display:none">🏠<span class="hl"> Trang chủ</span></button><button class="g" id="advBtn">⚙ Nâng cao</button></div></header>
+<div id="hub"><div class="hh">Công cụ sáng tạo</div><p class="hs">Chọn công cụ bạn muốn dùng. Điểm của bạn dùng chung cho mọi công cụ.</p><div class="hgrid" id="hubGrid"></div></div>
 <main>
 <p class="s" id="noAi" style="display:none">Phiên bản không có Thong68ai: bạn tự nhập mô tả sản phẩm, nhân vật và các cảnh (kèm lời thoại ở mục 5). Các nút đọc ảnh và viết content tự động bị ẩn.</p>
 
@@ -1112,6 +1130,35 @@ async function gPick(i){
     if(t)t.textContent=SH[$("stSel").value]||SH[""]}
   $("vtype").addEventListener("change",draw);$("stSel").addEventListener("change",draw);$("style").addEventListener("input",function(){setTimeout(draw,0)});
   draw();setTimeout(draw,300);
+})();
+</script>
+
+<script>
+/* Danh sách công cụ ở trang chủ. Muốn thêm mục mới: thêm một dòng vào HUB.
+   status: "open" (dùng được), "soon" (sắp có). go: tên trang trong app (#/go). url: mở liên kết ngoài. */
+var HUB=[
+ {icon:"🎬",title:"Tạo prompt video",desc:"Viết content review và prompt cho Veo, Kling, Seedance, giữ nhân vật và sản phẩm nhất quán.",status:"open",go:"prompt",btn:"Bắt đầu",color:"#6d4aff"},
+ {icon:"🖼️",title:"Tạo ảnh quảng cáo",desc:"Tạo ảnh sản phẩm đẹp để đăng bán.",status:"soon",color:"#10a37f"},
+ {icon:"✂️",title:"Edit video",desc:"Ghép, cắt, thêm phụ đề cho video.",status:"soon",color:"#2f7bff"}
+];
+(function(){
+  var TITLE="Bộ tạo prompt video",SUB="Nhập sản phẩm → chọn content → sao chép prompt";
+  function g(i){return document.getElementById(i)}
+  function esc2(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  g("hubGrid").innerHTML=HUB.map(function(x,i){var soon=x.status==="soon";
+    return '<button class="hcard'+(soon?' soon':'')+'" data-h="'+i+'" style="--hc:'+(x.color||"#6d4aff")+'"><div class="hi">'+x.icon+'</div><b>'+esc2(x.title)+'</b><div class="hd">'+esc2(x.desc||"")+'</div><div class="hb">'+(soon?"SẮP CÓ":"⚡ "+esc2(x.btn||"Mở"))+'</div></button>'}).join("");
+  g("hubGrid").addEventListener("click",function(e){var b=e.target.closest("[data-h]");if(!b)return;var x=HUB[+b.getAttribute("data-h")];if(!x||x.status==="soon")return;
+    if(x.url){window.open(x.url,"_blank","noopener");return}
+    location.hash="#/"+(x.go||"")});
+  g("hmBtn").onclick=function(){location.hash="#/"};
+  function route(){
+    var p=location.hash.replace(/^#\/?/,"").split("?")[0],tool=p==="prompt";
+    document.body.classList.toggle("tool",tool);
+    g("hmBtn").style.display=tool?"":"none";g("advBtn").style.display=tool?"":"none";
+    var h1=document.querySelector("header.top h1"),s2=document.querySelector("header.top .s2");
+    if(h1)h1.textContent=tool?TITLE:"Thong68ai";if(s2)s2.textContent=tool?SUB:"Chọn công cụ bạn muốn dùng";
+    window.scrollTo(0,0)}
+  window.addEventListener("hashchange",route);route();
 })();
 </script>
 </body>
