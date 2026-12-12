@@ -647,7 +647,7 @@ const server = http.createServer(async (req, res) => {
       return res.end(INDEX);
     }
     if (req.method === 'GET' && p === '/health') {
-      return sendJson(res, 200, { ok: true, configured: !!API_KEY, needsCode: !ACCOUNTS && !!ACCESS_CODE, images: !!OPENAI_KEY, accounts: ACCOUNTS, freePoints: ACCOUNTS ? FREE_POINTS : 0, zalo: HELP_ZALO, helpDaily: HELP_DAILY });
+      return sendJson(res, 200, { ok: true, configured: !!API_KEY, needsCode: !ACCOUNTS && !!ACCESS_CODE, images: !!OPENAI_KEY, accounts: ACCOUNTS, freePoints: ACCOUNTS ? FREE_POINTS : 0, zalo: HELP_ZALO, helpDaily: HELP_DAILY, freeImgReads: FREE_IMG_READS });
     }
     if (req.method === 'POST' && p === '/api/sample') return await handleSample(req, res);
     if (req.method === 'POST' && p === '/api/sample/refund') return await handleRefund(req, res);
