@@ -8,9 +8,10 @@ const path = require('path');
 const crypto = require('crypto');
 
 const PORT = Number(process.env.PORT) || 3000;
-const API_KEY = process.env.ANTHROPIC_API_KEY || '';
+const API_KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
-const BASE = (process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/+$/, '');
+let BASE = (process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').trim().replace(/\/+$/, '');
+if (!/^https?:\/\//i.test(BASE)) BASE = 'https://' + BASE;
 const ACCESS_CODE = process.env.ACCESS_CODE || '';
 const HOURLY_PER_IP = Number(process.env.RATE_LIMIT_PER_HOUR) || 60;
 const DAILY_TOTAL = Number(process.env.DAILY_LIMIT) || 500;
@@ -691,7 +692,8 @@ async function handleSample(req, res) {
     if (job) job.okCount++;
     sendJson(res, 200, { text, points: left });
   } catch (e) {
-    console.error('Claude lỗi:', (e && (e.code || e.name || e.message)) || e);
+    console.error('Claude lỗi:', (e && (e.code || e.name || e.message)) || e, e && e.message ? '| ' + e.message : '', e && e.cause ? '| ' + (e.cause.code || '') + ' ' + (e.cause.message || '') : '');
+    if (e && e.name === 'TypeError') e = { status: 502, code: 'connect' };
     if (user && COST_CLAUDE > 0 && !freeRead && !(job && (free || job.okCount || job.refunded))) { if (job) job.refunded = true; await db.add(user.id, COST_CLAUDE, 'refund claude', null).catch((x) => console.error('Hoàn điểm lỗi:', x.message)); }
     if (e && e.name === 'AbortError') return sendJson(res, 504, { error: 'timeout' });
     sendJson(res, (e && e.status) || 502, { error: (e && e.code) || 'upstream' });
@@ -731,10 +733,11 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-if (ACCOUNTS && !REF_OFF) {
+function refCheck() {
   sb('GET', 'app_users?select=ref_code,referred_by&limit=1').then(() => sb('GET', 'ref_commissions?select=id&limit=1')).then(() => { REF_ON = true; console.log('Đại lý giới thiệu: bật'); })
-    .catch((e) => console.error('Đại lý giới thiệu: TẮT (chưa chạy supabase_daily.sql?) ->', e.message));
+    .catch((e) => { console.error('Đại lý giới thiệu: TẮT (chưa chạy supabase_daily.sql?) -> ' + e.message + ' · sẽ tự kiểm tra lại sau 60 giây'); setTimeout(refCheck, 60000); });
 }
+if (ACCOUNTS && !REF_OFF) refCheck();
 if (ACCOUNTS) {
   db.listUsers('').then(() => console.log('Supabase: kết nối được, chế độ tài khoản và điểm đang bật' + (PAY_ON ? ', thanh toán SePay: bật' : ', thanh toán: tắt (thiếu BANK_NAME, BANK_ACCOUNT hoặc SEPAY_API_KEY)')))
     .catch((e) => console.error('Supabase: KHÔNG kết nối được hoặc chưa chạy supabase.sql ->', e.message));
