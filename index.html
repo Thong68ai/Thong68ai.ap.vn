@@ -146,6 +146,14 @@ body.img #hub{display:none}
 .gcat{text-align:left;background:var(--in);border:2px solid var(--bd);border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--tx);font:inherit;display:flex;flex-direction:column;gap:2px}
 .gcat b{font-size:15px}.gcat span{font-size:12.5px;color:var(--mut);line-height:1.35}
 .gcat.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--card))}
+
+#agPage{display:none}body.ag #agPage{display:block}#agPage .pg{max-width:720px;margin:0 auto;padding:14px 14px 96px}body.ag #hub{display:none}
+.agbox{background:var(--in);border:1px solid var(--bd);border-radius:14px;padding:12px;margin:10px 0}
+.agtier{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:15px}.agtier:last-child{border-bottom:0}
+.agpill{border:1px solid var(--ac);color:var(--ac);border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px}
+.agstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.agstats>div{background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:10px 6px;text-align:center}.agstats b{display:block;font-size:22px;color:var(--ac)}.agstats span{font-size:12px;color:var(--mut)}
+.aglink{display:flex;gap:8px;align-items:center}.aglink input{flex:1;min-width:0;font-size:14px}
+.agrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:14px}.agrow:last-child{border-bottom:0}
 /* ===== Trang chủ chọn công cụ ===== */
 main{display:none}body.tool main{display:block}
 #hub{max-width:980px;margin:0 auto;padding:18px 14px 96px}
@@ -196,6 +204,11 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <p class="s" id="gCost" style="margin:8px 0 0"></p>
 <div class="gal" id="gOut"></div>
 <div id="gGoBox" style="display:none;margin-top:10px"><button id="gGoVid">🎬 Sang Tạo prompt video →</button></div>
+</section></div></div>
+<div id="agPage"><div class="pg"><section>
+<h2><i class="ic">🤝</i>Đại lý giới thiệu</h2>
+<p class="s">Chia sẻ link của bạn. Khi người đăng ký qua link nạp tiền thành công, bạn nhận điểm thưởng để tạo prompt và ảnh. Điểm thưởng không rút thành tiền.</p>
+<div id="agBody"><p class="s">Đang tải…</p></div>
 </section></div></div>
 <main>
 <p class="s" id="noAi" style="display:none">Phiên bản không có Thong68ai: bạn tự nhập mô tả sản phẩm, nhân vật và các cảnh (kèm lời thoại ở mục 4). Các nút đọc ảnh và viết content tự động bị ẩn.</p>
@@ -385,6 +398,11 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
     if(j.points!=null&&window.vbtSetPoints)window.vbtSetPoints(j.points);
     return j}
   window.vbtPost=post;
+  window.vbtGet=async function(url,retried){var hd={},t=tok();if(t)hd.Authorization="Bearer "+t;
+    var r=await fetch(url,{headers:hd});
+    if(r.status===401&&!retried&&window.vbtAccounts){window.vbtSetTok("");await window.vbtShowAuth();return window.vbtGet(url,true)}
+    var j={};try{j=await r.json()}catch(e){}
+    if(!r.ok)throw{code:j.error||"error",status:r.status};return j};
   async function call(prompt,opts,retried){
     var list=(opts&&opts.images)||[],imgs=[];
     for(var i=0;i<list.length;i++)imgs.push(await toData(list[i]));
@@ -1058,7 +1076,7 @@ async function gPick(i){
   async function doAuth(kind){
     var m=$("auMsg");m.textContent="Đang xử lý…";
     try{
-      var j=await api("/api/auth/"+kind,{email:$("auEmail").value.trim(),password:$("auPass").value});
+      var j=await api("/api/auth/"+kind,{email:$("auEmail").value.trim(),password:$("auPass").value,ref:kind==="register"?(window.vbtRefCode?window.vbtRefCode():""):""});
       window.vbtSetTok(j.token);await loadMe();show("authBox",false);$("auPass").value="";m.textContent="";
       if(kind==="register"&&FREEP)toast("Đã tạo tài khoản, tặng "+FREEP+" điểm dùng thử.");
       var r=authRes;authP=null;authRes=null;if(r)r();
@@ -1204,6 +1222,7 @@ async function gPick(i){
 var HUB=[
  {icon:"🎬",title:"Tạo prompt video",desc:"Viết content review và prompt cho Veo, Kling, Seedance, giữ nhân vật và sản phẩm nhất quán.",status:"open",go:"prompt",btn:"Bắt đầu",color:"#6d4aff"},
  {icon:"🖼️",title:"Tạo ảnh quảng cáo",desc:"Tạo ảnh review, studio bán hàng, nghệ thuật, điện ảnh từ ảnh sản phẩm của bạn.",status:"open",go:"anh",btn:"Bắt đầu",color:"#10a37f"},
+ {icon:"🤝",title:"Đại lý giới thiệu",desc:"Chia sẻ link cho bạn bè, nhận điểm thưởng khi họ nạp tiền thành công.",status:"open",go:"daily",btn:"Nhận link của tôi",color:"#f59e0b"},
  {icon:"✂️",title:"Edit video",desc:"Ghép, cắt, thêm phụ đề cho video.",status:"soon",color:"#2f7bff"}
 ];
 (function(){
@@ -1217,13 +1236,45 @@ var HUB=[
     location.hash="#/"+(x.go||"")});
   g("hmBtn").onclick=function(){location.hash="#/"};
   function route(){
-    var p=location.hash.replace(/^#\/?/,"").split("?")[0],tool=p==="prompt",img=p==="anh";
-    document.body.classList.toggle("tool",tool);document.body.classList.toggle("img",img);
-    g("hmBtn").style.display=(tool||img)?"":"none";g("advBtn").style.display=tool?"":"none";
+    var p=location.hash.replace(/^#\/?/,"").split("?")[0],tool=p==="prompt",img=p==="anh",ag=p==="daily";
+    document.body.classList.toggle("tool",tool);document.body.classList.toggle("img",img);document.body.classList.toggle("ag",ag);
+    g("hmBtn").style.display=(tool||img||ag)?"":"none";if(ag&&window.agLoad)window.agLoad();g("advBtn").style.display=tool?"":"none";
     var h1=document.querySelector("header.top h1"),s2=document.querySelector("header.top .s2");
-    if(h1)h1.textContent=tool?TITLE:img?"Tạo ảnh quảng cáo":"Thong68ai";if(s2)s2.textContent=tool?SUB:img?"Chọn loại ảnh → tải ảnh sản phẩm → tạo ảnh":"Chọn công cụ bạn muốn dùng";
+    if(h1)h1.textContent=tool?TITLE:img?"Tạo ảnh quảng cáo":ag?"Đại lý giới thiệu":"Thong68ai";if(s2)s2.textContent=tool?SUB:img?"Chọn loại ảnh → tải ảnh sản phẩm → tạo ảnh":ag?"Chia sẻ link, nhận điểm thưởng":"Chọn công cụ bạn muốn dùng";
     window.scrollTo(0,0)}
   window.addEventListener("hashchange",route);route();
+})();
+</script>
+
+<script>
+/* Đại lý giới thiệu: nhớ mã ?ref= từ link, hiển thị trang thống kê */
+(function(){
+  var RK="vbt_ref";
+  try{var m=/[?&]ref=([A-Za-z0-9]{4,12})/.exec(location.search);if(m)localStorage.setItem(RK,JSON.stringify({c:m[1].toUpperCase(),t:Date.now()}))}catch(e){}
+  window.vbtRefCode=function(){try{var o=JSON.parse(localStorage.getItem(RK)||"null");return o&&Date.now()-o.t<30*86400000?o.c:""}catch(e){return ""}};
+  function g(i){return document.getElementById(i)}
+  function e2(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function dt(s){try{var d=new Date(s);return d.toLocaleDateString("vi-VN")}catch(e){return ""}}
+  var loading=false;
+  window.agLoad=async function(){
+    var b=g("agBody");if(loading)return;loading=true;
+    try{
+      if(!window.vbtGet)throw{code:"ref_off"};
+      var d=await window.vbtGet("/api/ref"),link=location.origin+"/?ref="+d.code;
+      var tiers=d.tiers.map(function(t,i){var n=d.tiers[i+1];return '<div class="agtier"><span>'+(n?"Khách thứ "+t.from+(n.from-1>t.from?" đến "+(n.from-1):""):"Từ khách thứ "+t.from+" trở lên")+'</span><span class="agpill">'+t.pct+'%</span></div>'}).join("");
+      b.innerHTML='<div class="agbox"><b>Link giới thiệu của bạn</b><div class="aglink" style="margin-top:8px"><input id="agLink" readonly value="'+e2(link)+'"><button id="agCopy">Sao chép</button></div>'+
+        '<div class="row" style="margin-top:8px;justify-content:flex-start"><button class="g" id="agShare">📤 Chia sẻ</button><span class="s" style="margin:0">Mã của bạn: <b>'+e2(d.code)+'</b></span></div>'+
+        (d.welcome?'<p class="s" style="margin:8px 0 0">Người đăng ký bằng link này được tặng thêm '+d.welcome+' điểm.</p>':'')+'</div>'+
+        '<div class="agstats"><div><b>'+d.registered+'</b><span>Đã đăng ký</span></div><div><b>'+d.paying+'</b><span>Đã nạp tiền</span></div><div><b>'+d.earned+'</b><span>Điểm thưởng đã nhận</span></div></div>'+
+        '<div class="agbox"><b>Điểm thưởng theo số khách đã nạp</b><div style="margin-top:6px">'+tiers+'</div>'+
+        '<p class="s" style="margin:8px 0 0">Thưởng tính theo số điểm mà khách nhận được mỗi lần nạp thành công, cộng vào tài khoản của bạn sau vài giây.'+(d.next?' Bạn đang ở mức <b>'+d.pct+'%</b>, thêm <b>'+d.next.need+'</b> khách nạp tiền nữa để lên <b>'+d.next.pct+'%</b>.':(d.pct?' Bạn đang ở mức cao nhất <b>'+d.pct+'%</b>.':''))+'</p></div>'+
+        (d.history.length?'<div class="agbox"><b>Thưởng gần đây</b><div style="margin-top:6px">'+d.history.map(function(x){return '<div class="agrow"><span>'+dt(x.at)+' · khách nạp '+x.order_points+' điểm ('+x.pct+'%)</span><b>+'+x.bonus+' điểm</b></div>'}).join("")+'</div></div>':'')+
+        (d.members.length?'<div class="agbox"><b>Người bạn đã giới thiệu</b><div style="margin-top:6px">'+d.members.map(function(x){return '<div class="agrow"><span>'+e2(x.who)+' · '+dt(x.at)+'</span><span>'+(x.paid?'✅ Đã nạp':'⏳ Chưa nạp')+'</span></div>'}).join("")+'</div></div>':'<p class="s">Chưa có ai đăng ký qua link của bạn. Hãy gửi link cho bạn bè, nhóm Zalo hoặc Facebook.</p>');
+      g("agCopy").onclick=function(){var i=g("agLink");i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand("copy")}g("agCopy").textContent="Đã chép ✓";setTimeout(function(){g("agCopy").textContent="Sao chép"},2000)};
+      g("agShare").onclick=function(){var t="Mình đang dùng công cụ tạo prompt video và ảnh quảng cáo bằng AI rất tiện. Đăng ký bằng link này nhé:";if(navigator.share)navigator.share({title:"Thong68ai",text:t,url:link}).catch(function(){});else{g("agCopy").click()}};
+    }catch(e){
+      b.innerHTML='<p class="s">'+(e&&e.code==="ref_off"?"Tính năng đại lý chưa được bật trên máy chủ. Hãy liên hệ quản trị viên.":e&&e.code==="login"?"Hãy đăng nhập để nhận link giới thiệu.":"Chưa tải được, thử lại sau.")+'</p>'}
+    loading=false};
 })();
 </script>
 </body>

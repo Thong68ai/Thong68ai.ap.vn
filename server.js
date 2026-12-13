@@ -39,6 +39,13 @@ const COST_IMG = {
   medium: Math.max(0, Math.floor(numEnv('COST_IMAGE_MEDIUM', numEnv('COST_IMAGE', 5)))),
   high: Math.max(0, Math.floor(numEnv('COST_IMAGE_HIGH', 13)))
 };
+// Đại lý giới thiệu: người giới thiệu được thưởng điểm khi người được giới thiệu nạp tiền thành công.
+// REF_TIERS = "số khách đã nạp:% thưởng", cách nhau bằng dấu phẩy. REF_WELCOME = điểm tặng thêm cho người đăng ký bằng link giới thiệu.
+const REF_TIERS = String(process.env.REF_TIERS || '1:10,5:15,10:20,20:25').split(',').map((x) => x.split(':').map(Number)).filter((x) => x.length === 2 && x[0] >= 1 && x[1] > 0).sort((a, b) => a[0] - b[0]);
+const REF_WELCOME = Math.max(0, Math.floor(numEnv('REF_WELCOME', 0)));
+const REF_OFF = process.env.REF_ENABLED === '0';
+let REF_ON = false;
+function refPct(n) { let p = 0; for (const [c, pc] of REF_TIERS) if (n >= c) p = pc; return p; }
 const REG_PER_IP_DAY = numEnv('REG_PER_IP_DAY', 3);
 const ORDER_PREFIX = (process.env.ORDER_PREFIX || 'TH').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'TH';
 const BANK_NAME = process.env.BANK_NAME || '';
@@ -280,6 +287,10 @@ const db = {
   async createOrder(o) { const r = await sb('POST', 'orders', o, 'return=representation'); return r[0]; },
   async orderByCode(code) { const r = await sb('GET', 'orders?code=eq.' + enc(code) + '&select=*&limit=1'); return (r && r[0]) || null; },
   async patchOrder(code, patch) { return await sb('PATCH', 'orders?code=eq.' + enc(code), patch, 'return=representation'); },
+  async userByRef(code) { const r = await sb('GET', 'app_users?ref_code=eq.' + enc(code) + '&select=id,email,disabled&limit=1'); return (r && r[0]) || null; },
+  async referredBy(uid) { return await sb('GET', 'app_users?referred_by=eq.' + enc(uid) + '&select=id,email,created_at&order=created_at.desc&limit=100'); },
+  async commissions(uid, limit) { return await sb('GET', 'ref_commissions?referrer=eq.' + enc(uid) + '&select=referred,order_code,order_points,pct,bonus,created_at&order=created_at.desc&limit=' + (limit || 1000)); },
+  async addCommission(c) { return await sb('POST', 'ref_commissions', c, 'return=representation'); },
   async countPending(uid) {
     const since = new Date(Date.now() - 3600000).toISOString();
     const r = await sb('GET', 'orders?user_id=eq.' + enc(uid) + '&status=eq.pending&created_at=gte.' + enc(since) + '&select=code');
@@ -342,9 +353,15 @@ async function handleRegister(req, res) {
   if (await db.userByEmail(email)) return sendJson(res, 409, { error: 'email_taken' });
   const salt = crypto.randomBytes(16).toString('hex');
   let u;
-  try { u = await db.createUser({ email, pass_salt: salt, pass_hash: await hashPw(pw, salt), points: 0 }); }
+  let referrer = null;
+  const rc = String(b.ref || '').trim().toUpperCase();
+  if (REF_ON && /^[A-Z0-9]{4,12}$/.test(rc)) { try { const r0 = await db.userByRef(rc); if (r0 && !r0.disabled && String(r0.email).toLowerCase() !== email) referrer = r0; } catch (e) { console.error('Mã giới thiệu lỗi:', e.message); } }
+  const rec = { email, pass_salt: salt, pass_hash: await hashPw(pw, salt), points: 0 };
+  if (referrer) rec.referred_by = referrer.id;
+  try { u = await db.createUser(rec); }
   catch (e) { if (e.status === 409 || e.dbCode === '23505') return sendJson(res, 409, { error: 'email_taken' }); throw e; }
   if (FREE_POINTS > 0) await db.add(u.id, FREE_POINTS, 'free_trial', 'free:' + u.id);
+  if (referrer && REF_WELCOME > 0) await db.add(u.id, REF_WELCOME, 'ref_welcome', 'refw:' + u.id).catch(() => {});
   u = await db.userById(u.id);
   sendJson(res, 200, { token: signTok(u), user: pubUser(u) });
 }
@@ -381,6 +398,29 @@ async function handleOrder(req, res) {
   const qr = QR_BASE + '?acc=' + enc(BANK_ACCOUNT) + '&bank=' + enc(BANK_NAME) + '&amount=' + pkg.price + '&des=' + enc(code);
   sendJson(res, 200, { code, amount: pkg.price, points: pkg.points, name: pkg.name, bank: BANK_NAME, account: BANK_ACCOUNT, holder: BANK_HOLDER, qr });
 }
+function maskMail(m) { m = String(m || ''); const i = m.indexOf('@'); return i < 0 ? '***' : m.slice(0, Math.min(2, i)) + '***' + m.slice(i); }
+async function handleRef(req, res) {
+  const u = await authUser(req);
+  if (!u) return sendJson(res, 401, { error: 'login' });
+  if (!REF_ON) return sendJson(res, 503, { error: 'ref_off' });
+  let code = u.ref_code;
+  for (let t = 0; !code && t < 6; t++) {
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let c = ''; for (let i = 0; i < 7; i++) c += A[crypto.randomInt(A.length)];
+    try { const r = await db.patchUser(u.id, { ref_code: c }); if (r && r.ref_code === c) code = c; } catch (e) { if (!(e.status === 409 || e.dbCode === '23505')) throw e; }
+  }
+  if (!code) return sendJson(res, 500, { error: 'server_error' });
+  const [mem, com] = await Promise.all([db.referredBy(u.id), db.commissions(u.id)]);
+  const paidSet = new Set((com || []).map((x) => x.referred));
+  const earned = (com || []).reduce((s, x) => s + x.bonus, 0);
+  const cur = refPct(paidSet.size), next = REF_TIERS.find((t) => t[0] > paidSet.size) || null;
+  sendJson(res, 200, {
+    code, welcome: REF_WELCOME, tiers: REF_TIERS.map(([c, p]) => ({ from: c, pct: p })),
+    registered: (mem || []).length, paying: paidSet.size, earned, pct: cur, next: next ? { need: next[0] - paidSet.size, pct: next[1] } : null,
+    members: (mem || []).slice(0, 30).map((x) => ({ who: maskMail(x.email), at: x.created_at, paid: paidSet.has(x.id) })),
+    history: (com || []).slice(0, 20).map((x) => ({ at: x.created_at, bonus: x.bonus, pct: x.pct, order_points: x.order_points }))
+  });
+}
 async function handleOrderStatus(req, res) {
   const u = await authUser(req);
   if (!u) return sendJson(res, 401, { error: 'login' });
@@ -388,6 +428,22 @@ async function handleOrderStatus(req, res) {
   const o = /^[A-Z0-9]{4,20}$/.test(code) ? await db.orderByCode(code) : null;
   if (!o || o.user_id !== u.id) return sendJson(res, 404, { error: 'not_found' });
   sendJson(res, 200, { status: o.status, points: u.points });
+}
+async function refReward(o) {
+  if (!REF_ON) return;
+  const buyer = await db.userById(o.user_id);
+  if (!buyer || !buyer.referred_by) return;
+  const before = await db.commissions(buyer.referred_by);
+  const done = new Set((before || []).map((x) => x.referred));
+  done.add(buyer.id);
+  const pct = refPct(done.size);
+  const bonus = pct > 0 ? Math.max(1, Math.floor(o.points * pct / 100)) : 0;
+  if (!bonus) return;
+  const left = await db.add(buyer.referred_by, bonus, 'ref_bonus', 'refc:' + o.code);
+  if (!(before || []).some((x) => x.order_code === o.code)) {
+    await db.addCommission({ referrer: buyer.referred_by, referred: buyer.id, order_code: o.code, order_points: o.points, pct, bonus }).catch((e) => console.error('Ghi hoa hồng lỗi:', e.message));
+  }
+  console.log('Giới thiệu: đơn ' + o.code + ' thưởng ' + bonus + ' điểm (' + pct + '%)' + (left === -2 ? ' [đã thưởng trước đó]' : ''));
 }
 async function handleSepay(req, res) {
   if (!PAY_ON) return sendJson(res, 503, { success: false });
@@ -405,6 +461,7 @@ async function handleSepay(req, res) {
   if (paid < o.amount) { console.error('SePay: đơn ' + o.code + ' chuyển thiếu (' + paid + ' < ' + o.amount + '), chưa cộng điểm'); return sendJson(res, 200, { success: true }); }
   const left = await db.add(o.user_id, o.points, 'purchase', 'order:' + o.code);
   if (o.status !== 'paid') await db.patchOrder(o.code, { status: 'paid', paid_at: new Date().toISOString(), txn_ref: String(d.id || d.referenceCode || '') });
+  try { await refReward(o); } catch (e) { console.error('Thưởng giới thiệu lỗi:', e.message); }
   console.log('SePay: đơn ' + o.code + (left === -2 ? ' đã cộng trước đó' : ' đã cộng ' + o.points + ' điểm'));
   sendJson(res, 200, { success: true });
 }
@@ -500,6 +557,7 @@ function helpSystem() {
 KIẾN THỨC VỀ CÔNG CỤ:
 - Công cụ giúp tạo prompt (câu lệnh) tiếng Anh để dán vào các công cụ tạo video AI như Veo, Kling, Seedance... Công cụ này KHÔNG tự tạo video, chỉ tạo prompt và ảnh review mẫu.
 - Trang chủ có các công cụ để chọn. Công cụ Tạo ảnh quảng cáo có 4 loại ảnh: Review (người mẫu cầm hoặc dùng sản phẩm như ảnh khách chụp bằng điện thoại), Studio bán hàng (ảnh sản phẩm sạch, đẹp để đăng sàn), Nghệ thuật (sơn dầu, màu nước, pop art, 3D mềm...), Điện ảnh (khung hình như cảnh phim quảng cáo). Chỉ cần ảnh sản phẩm, ảnh người mẫu không bắt buộc. Tạo ảnh tốn điểm tuỳ chất lượng; đọc ảnh tham chiếu thì miễn phí điểm.
+- Trang Đại lý giới thiệu: mỗi thành viên có link giới thiệu riêng (có ô sao chép). Khi người đăng ký bằng link đó nạp tiền thành công, người giới thiệu được cộng điểm thưởng vào tài khoản (tỉ lệ tăng theo số khách đã nạp, hiển thị trong trang). Điểm thưởng dùng để tạo prompt và ảnh, không rút thành tiền.
 - Quy trình: (1) Mục 1 Sản phẩm: nhập tên và mô tả sản phẩm, hoặc tải ảnh sản phẩm để công cụ tự đọc ngoại hình; bấm 🔒 Khoá sản phẩm để giữ nguyên mẫu ở mọi cảnh. (2) Tạo ảnh người mẫu cầm sản phẩm (không bắt buộc): bấm nút 🏠 về Trang chủ, chọn công cụ Tạo ảnh quảng cáo, loại Review, tải ảnh sản phẩm và ảnh người mẫu, chọn bối cảnh, ánh sáng, góc chụp (hoặc để Tự động), bấm tạo, chọn ảnh ưng ý bằng nút ✔ Chọn để khoá làm nhân vật rồi bấm Sang Tạo prompt video. (3) Mục 2: viết content/lời thoại, chọn giọng và phong cách. (4) Mục 3 Nhân vật và Mục 4 Các cảnh: thường tự điền, chỉ cần sửa khi muốn. (5) Mục 5 Prompt đầu ra: sao chép từng prompt dán vào công cụ tạo video.
 - Hai kiểu prompt: "Prompt không lời" (quảng cáo người mẫu cầm sản phẩm, chuyển cảnh, không thoại; có nút Viết cảnh không lời, chọn kiểu quảng cáo và số cảnh) và "Prompt có lời thoại" (người mẫu nói, có giọng và vùng miền). Có nút bật/tắt Hiệu ứng 3D: khi bật, mỗi prompt tự thêm hiệu ứng 3D sang trọng, hiện đại chạy theo lời thoại hoặc lời giới thiệu sản phẩm của nhân vật (thành phần, công dụng, kết cấu, kết quả hiện ra bằng hiệu ứng). Chỉ có hiệu ứng hình, không có chữ chạy trên màn hình vì công cụ tạo video hay làm chữ bị lỗi. Muốn hiệu ứng khớp từng cảnh hơn thì bấm Viết content sau khi bật 3D.
 - Mục 2 có ô "Loại video" (Review sản phẩm, Quảng cáo bán hàng, Vlog, Kể chuyện, Giáo dục, Phim ngắn) để công cụ viết content và cảnh theo đúng thể loại, và ô "Phong cách" (Điện ảnh, Chân thực, Hoạt hình 3D, Anime, Cổ trang Việt Nam, Vintage) tự điền mô tả phong cách. Mỗi loại video và phong cách có dòng gợi ý bên dưới. Nếu chọn Hoạt hình 3D hoặc Anime thì ảnh review mẫu cũng được vẽ theo kiểu đó. Gợi ý nhanh: bán hàng thì chọn Quảng cáo, tạo niềm tin thì chọn Review hoặc Vlog.
@@ -648,7 +706,7 @@ const server = http.createServer(async (req, res) => {
       return res.end(INDEX);
     }
     if (req.method === 'GET' && p === '/health') {
-      return sendJson(res, 200, { ok: true, configured: !!API_KEY, needsCode: !ACCOUNTS && !!ACCESS_CODE, images: !!OPENAI_KEY, accounts: ACCOUNTS, freePoints: ACCOUNTS ? FREE_POINTS : 0, zalo: HELP_ZALO, helpDaily: HELP_DAILY, freeImgReads: FREE_IMG_READS });
+      return sendJson(res, 200, { ok: true, configured: !!API_KEY, needsCode: !ACCOUNTS && !!ACCESS_CODE, images: !!OPENAI_KEY, accounts: ACCOUNTS, freePoints: ACCOUNTS ? FREE_POINTS : 0, zalo: HELP_ZALO, helpDaily: HELP_DAILY, freeImgReads: FREE_IMG_READS, ref: REF_ON });
     }
     if (req.method === 'POST' && p === '/api/sample') return await handleSample(req, res);
     if (req.method === 'POST' && p === '/api/sample/refund') return await handleRefund(req, res);
@@ -658,6 +716,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST' && p === '/api/auth/register') return await handleRegister(req, res);
       if (req.method === 'POST' && p === '/api/auth/login') return await handleLogin(req, res);
       if (req.method === 'GET' && p === '/api/me') return await handleMe(req, res);
+      if (req.method === 'GET' && p === '/api/ref') return await handleRef(req, res);
       if (req.method === 'POST' && p === '/api/order') return await handleOrder(req, res);
       if (req.method === 'GET' && p === '/api/order') return await handleOrderStatus(req, res);
       if (req.method === 'POST' && p === '/api/pay/sepay') return await handleSepay(req, res);
@@ -672,6 +731,10 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+if (ACCOUNTS && !REF_OFF) {
+  sb('GET', 'app_users?select=ref_code,referred_by&limit=1').then(() => sb('GET', 'ref_commissions?select=id&limit=1')).then(() => { REF_ON = true; console.log('Đại lý giới thiệu: bật'); })
+    .catch((e) => console.error('Đại lý giới thiệu: TẮT (chưa chạy supabase_daily.sql?) ->', e.message));
+}
 if (ACCOUNTS) {
   db.listUsers('').then(() => console.log('Supabase: kết nối được, chế độ tài khoản và điểm đang bật' + (PAY_ON ? ', thanh toán SePay: bật' : ', thanh toán: tắt (thiếu BANK_NAME, BANK_ACCOUNT hoặc SEPAY_API_KEY)')))
     .catch((e) => console.error('Supabase: KHÔNG kết nối được hoặc chưa chạy supabase.sql ->', e.message));
