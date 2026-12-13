@@ -166,7 +166,9 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 .hcard:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(80,70,160,.16)}
 .hcard .hi{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--hc,var(--ac));color:#fff;margin-bottom:4px}
 .hcard b{font-size:17px;text-transform:uppercase;letter-spacing:.2px}
-.hcard .hd{font-size:14px;color:var(--mut);min-height:42px}
+.hcard .htag{margin-top:2px;background:var(--hc,var(--ac));color:#fff;font-weight:800;font-size:13px;letter-spacing:.4px;text-transform:uppercase;border-radius:999px;padding:4px 14px}
+.hcard .hsub{font-weight:700;font-size:15px;color:var(--hc,var(--ac))}
+.hcard .hd{font-size:14px;color:var(--mut);min-height:42px;flex:1}
 .hcard .hb{margin-top:6px;border-top:1px solid var(--bd);padding-top:10px;width:100%;font-weight:700;font-size:14px;color:var(--hc,var(--ac))}
 .hcard.soon{opacity:.55;cursor:default;border-color:var(--bd);box-shadow:none}.hcard.soon:hover{transform:none;box-shadow:none}
 .hcard.soon .hi{background:var(--bd);color:var(--mut)}.hcard.soon .hb{color:var(--mut)}
@@ -1220,7 +1222,7 @@ async function gPick(i){
 /* Danh sách công cụ ở trang chủ. Muốn thêm mục mới: thêm một dòng vào HUB.
    status: "open" (dùng được), "soon" (sắp có). go: tên trang trong app (#/go). url: mở liên kết ngoài. */
 var HUB=[
- {icon:"🎬",title:"Tạo prompt video",desc:"Viết content review và prompt cho Veo, Kling, Seedance, giữ nhân vật và sản phẩm nhất quán.",status:"open",go:"prompt",btn:"Bắt đầu",color:"#6d4aff"},
+ {icon:"🎬",title:"Tạo prompt video",tag:"Bán hàng đa ngành",sub:"Phim ngắn, review sản phẩm",desc:"Viết content review và prompt cho Veo, Kling, Seedance, giữ nhân vật và sản phẩm nhất quán.",status:"open",go:"prompt",btn:"Bắt đầu",color:"#6d4aff"},
  {icon:"🖼️",title:"Tạo ảnh quảng cáo",desc:"Tạo ảnh review, studio bán hàng, nghệ thuật, điện ảnh từ ảnh sản phẩm của bạn.",status:"open",go:"anh",btn:"Bắt đầu",color:"#10a37f"},
  {icon:"🤝",title:"Đại lý giới thiệu",desc:"Chia sẻ link cho bạn bè, nhận điểm thưởng khi họ nạp tiền thành công.",status:"open",go:"daily",btn:"Nhận link của tôi",color:"#f59e0b"},
  {icon:"✂️",title:"Edit video",desc:"Ghép, cắt, thêm phụ đề cho video.",status:"soon",color:"#2f7bff"}
@@ -1230,7 +1232,7 @@ var HUB=[
   function g(i){return document.getElementById(i)}
   function esc2(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   g("hubGrid").innerHTML=HUB.map(function(x,i){var soon=x.status==="soon";
-    return '<button class="hcard'+(soon?' soon':'')+'" data-h="'+i+'" style="--hc:'+(x.color||"#6d4aff")+'"><div class="hi">'+x.icon+'</div><b>'+esc2(x.title)+'</b><div class="hd">'+esc2(x.desc||"")+'</div><div class="hb">'+(soon?"SẮP CÓ":"⚡ "+esc2(x.btn||"Mở"))+'</div></button>'}).join("");
+    return '<button class="hcard'+(soon?' soon':'')+'" data-h="'+i+'" style="--hc:'+(x.color||"#6d4aff")+'"><div class="hi">'+x.icon+'</div><b>'+esc2(x.title)+'</b>'+(x.tag?'<div class="htag">'+esc2(x.tag)+'</div>':'')+(x.sub?'<div class="hsub">'+esc2(x.sub)+'</div>':'')+'<div class="hd">'+esc2(x.desc||"")+'</div><div class="hb">'+(soon?"SẮP CÓ":"⚡ "+esc2(x.btn||"Mở"))+'</div></button>'}).join("");
   g("hubGrid").addEventListener("click",function(e){var b=e.target.closest("[data-h]");if(!b)return;var x=HUB[+b.getAttribute("data-h")];if(!x||x.status==="soon")return;
     if(x.url){window.open(x.url,"_blank","noopener");return}
     location.hash="#/"+(x.go||"")});
