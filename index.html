@@ -154,6 +154,14 @@ body.img #hub{display:none}
 .agstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.agstats>div{background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:10px 6px;text-align:center}.agstats b{display:block;font-size:22px;color:var(--ac)}.agstats span{font-size:12px;color:var(--mut)}
 .aglink{display:flex;gap:8px;align-items:center}.aglink input{flex:1;min-width:0;font-size:14px}
 .agrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:14px}.agrow:last-child{border-bottom:0}
+
+#fmPage{display:none}body.fm #fmPage{display:block}#fmPage .pg{max-width:760px;margin:0 auto;padding:14px 14px 96px}body.fm #hub{display:none}
+.fmch{background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:8px;margin-bottom:8px;display:grid;gap:6px}
+.fmch .r1{display:flex;gap:6px;align-items:center}.fmch .r1 input{min-width:0}.fmch .r1 input:first-child{max-width:130px}
+.fmsc{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;margin:10px 0}
+.fmsc .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.fmsc .hd b{font-size:15px}
+.fmsc .ln{display:grid;grid-template-columns:120px 1fr;gap:6px;margin:6px 0}
+.fmgag{font-size:13px;color:var(--mut);margin:2px 0 6px}
 /* ===== Trang chủ chọn công cụ ===== */
 main{display:none}body.tool main{display:block}
 #hub{max-width:980px;margin:0 auto;padding:18px 14px 96px}
@@ -211,6 +219,27 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <h2><i class="ic">🤝</i>Đại lý giới thiệu</h2>
 <p class="s">Chia sẻ link của bạn. Khi người đăng ký qua link nạp tiền thành công, bạn nhận điểm thưởng để tạo prompt và ảnh. Điểm thưởng không rút thành tiền.</p>
 <div id="agBody"><p class="s">Đang tải…</p></div>
+</section></div></div>
+<div id="fmPage"><div class="pg"><section>
+<h2><i class="ic">🎭</i>Làm phim ngắn hài</h2>
+<p class="s">Viết kịch bản hài tình huống và prompt từng cảnh cho Veo 3, Flow, Kling. Nhân vật và lời thoại được ghi lại giống nhau trong mọi prompt để không lệch khi bạn chép sang app khác.</p>
+<label>Ý tưởng tình huống <span class="s" style="margin:0">(để trống thì AI tự nghĩ)</span></label>
+<textarea id="fmIdea" rows="3" placeholder="VD: Hai ông chú tranh nhau chỗ đậu xe trước cửa tiệm phở, càng lúc càng bá đạo"></textarea>
+<div class="two">
+<div><label>Kiểu hài</label><select id="fmGenre"></select></div>
+<div><label>App tạo video</label><select id="fmApp"></select></div>
+</div>
+<div class="two">
+<div><label>Số cảnh</label><select id="fmN"></select></div>
+<div><label>Khung hình</label><select id="fmRatio"><option value="9:16">Dọc 9:16</option><option value="16:9">Ngang 16:9</option></select></div>
+</div>
+<p class="s" id="fmInfo" style="margin:4px 0 0"></p>
+<label>Nhân vật <span class="s" style="margin:0">(tên ngắn dễ nhớ; để trống phần mô tả thì AI tự điền)</span></label>
+<div id="fmChars"></div>
+<div class="row" style="justify-content:flex-start;margin-top:6px"><button class="g" id="fmAdd">+ Thêm nhân vật</button></div>
+<div class="row" style="justify-content:flex-start;margin-top:12px"><button id="fmGo">🎭 Viết kịch bản</button><span class="s" id="fmMsg" style="margin:0"></span></div>
+<p class="s" id="fmCost" style="margin:6px 0 0"></p>
+<div id="fmOut"></div>
 </section></div></div>
 <main>
 <p class="s" id="noAi" style="display:none">Phiên bản không có Thong68ai: bạn tự nhập mô tả sản phẩm, nhân vật và các cảnh (kèm lời thoại ở mục 4). Các nút đọc ảnh và viết content tự động bị ẩn.</p>
@@ -1273,6 +1302,7 @@ async function gPick(i){
    status: "open" (dùng được), "soon" (sắp có). go: tên trang trong app (#/go). url: mở liên kết ngoài. */
 var HUB=[
  {icon:"🎬",title:"Tạo prompt video",tag:"Bán hàng đa ngành",sub:"Phim ngắn, review sản phẩm",desc:"Viết content review và prompt cho Veo, Kling, Seedance, giữ nhân vật và sản phẩm nhất quán.",status:"open",go:"prompt",btn:"Bắt đầu",color:"#6d4aff"},
+ {icon:"🎭",title:"Làm phim ngắn",tag:"Hài tình huống bá đạo",sub:"Nhiều nhân vật, thoại khớp từng cảnh",desc:"Viết kịch bản hài và prompt từng cảnh cho Veo 3, Flow, Kling, giữ nhân vật và lời thoại khớp nhau.",status:"open",go:"phim",btn:"Bắt đầu",color:"#e11d48"},
  {icon:"🖼️",title:"Tạo ảnh quảng cáo",desc:"Tạo ảnh review, studio bán hàng, nghệ thuật, điện ảnh từ ảnh sản phẩm của bạn.",status:"open",go:"anh",btn:"Bắt đầu",color:"#10a37f"},
  {icon:"🤝",title:"Đại lý giới thiệu",desc:"Chia sẻ link cho bạn bè, nhận điểm thưởng khi họ nạp tiền thành công.",status:"open",go:"daily",btn:"Nhận link của tôi",color:"#f59e0b"},
  {icon:"✂️",title:"Edit video",desc:"Ghép, cắt, thêm phụ đề cho video.",status:"soon",color:"#2f7bff"}
@@ -1288,11 +1318,12 @@ var HUB=[
     location.hash="#/"+(x.go||"")});
   g("hmBtn").onclick=function(){location.hash="#/"};
   function route(){
-    var p=location.hash.replace(/^#\/?/,"").split("?")[0],tool=p==="prompt",img=p==="anh",ag=p==="daily";
+    var p=location.hash.replace(/^#\/?/,"").split("?")[0],tool=p==="prompt",img=p==="anh",ag=p==="daily",fm=p==="phim";
+    document.body.classList.toggle("fm",fm);if(fm&&window.fmInit)window.fmInit();
     document.body.classList.toggle("tool",tool);document.body.classList.toggle("img",img);document.body.classList.toggle("ag",ag);
-    g("hmBtn").style.display=(tool||img||ag)?"":"none";if(ag&&window.agLoad)window.agLoad();g("advBtn").style.display=tool?"":"none";
+    g("hmBtn").style.display=(tool||img||ag||fm)?"":"none";if(ag&&window.agLoad)window.agLoad();g("advBtn").style.display=tool?"":"none";
     var h1=document.querySelector("header.top h1"),s2=document.querySelector("header.top .s2");
-    if(h1)h1.textContent=tool?TITLE:img?"Tạo ảnh quảng cáo":ag?"Đại lý giới thiệu":"Thong68ai";if(s2)s2.textContent=tool?SUB:img?"Chọn loại ảnh → tải ảnh sản phẩm → tạo ảnh":ag?"Chia sẻ link, nhận điểm thưởng":"Chọn công cụ bạn muốn dùng";
+    if(h1)h1.textContent=tool?TITLE:img?"Tạo ảnh quảng cáo":ag?"Đại lý giới thiệu":fm?"Làm phim ngắn hài":"Thong68ai";if(s2)s2.textContent=tool?SUB:img?"Chọn loại ảnh → tải ảnh sản phẩm → tạo ảnh":ag?"Chia sẻ link, nhận điểm thưởng":fm?"Ý tưởng → kịch bản → prompt từng cảnh":"Chọn công cụ bạn muốn dùng";
     window.scrollTo(0,0)}
   window.addEventListener("hashchange",route);route();
 })();
@@ -1327,6 +1358,108 @@ var HUB=[
     }catch(e){
       b.innerHTML='<p class="s">'+(e&&e.code==="ref_off"?"Tính năng đại lý chưa được bật trên máy chủ. Hãy liên hệ quản trị viên.":e&&e.code==="login"?"Hãy đăng nhập để nhận link giới thiệu.":"Chưa tải được, thử lại sau.")+'</p>'}
     loading=false};
+})();
+</script>
+
+<script>
+/* Làm phim ngắn hài: kịch bản bằng AI, prompt từng cảnh ghép sẵn bằng mã để nhân vật và lời thoại luôn khớp */
+(function(){
+  function g(i){return document.getElementById(i)}
+  var GEN={
+    bado:["Hài bá đạo","Outrageous deadpan comedy: an ordinary situation pushed step by step to absurd extremes while every character stays completely serious, as if nothing is wrong."],
+    doithuong:["Hài đời thường","Everyday comedy: small daily conflicts at home, neighbors, office or street, exaggerated one notch beyond real life, relatable and warm."],
+    hieulam:["Hài hiểu lầm","Misunderstanding comedy: two sides misread each other, every explanation makes it worse, ending in a chaotic but harmless mess."],
+    twist:["Hài twist cuối","Twist comedy: the setup makes the viewer assume one thing, the last shot flips it completely with a visual punchline."]
+  };
+  var APP={veo:{n:"Veo 3",sec:8,words:16},flow:{n:"Flow (Veo)",sec:8,words:16},kling:{n:"Kling",sec:5,words:10}};
+  function F(){var f=S.fm=S.fm||{};f.genre=GEN[f.genre]?f.genre:"bado";f.app=APP[f.app]?f.app:"veo";f.n=+f.n||5;f.ratio=f.ratio||"9:16";f.idea=f.idea||"";
+    if(!f.chars||!f.chars.length)f.chars=[{name:"",look:"",voice:""},{name:"",look:"",voice:""}];return f}
+  function dot(s){s=String(s||"").trim();return s&&!/[.!?]$/.test(s)?s+".":s}
+  function present(sc){var f=F(),nm=(sc.present&&sc.present.length)?sc.present:(sc.speaker?[sc.speaker]:[]);
+    return f.chars.filter(function(c){return c.name&&nm.indexOf(c.name)>=0})}
+  function build(i){
+    var f=F(),sc=f.script.scenes[i],a=APP[f.app],N=f.script.scenes.length,pc=present(sc);
+    var chars=pc.map(function(c){return c.name+": "+dot(c.look)+(c.voice?" Voice: "+dot(c.voice):"")}).join(" ");
+    var ratio=f.ratio==="9:16"?"Vertical 9:16":"Horizontal 16:9",line=(sc.line||"").trim();
+    var talk=line&&sc.speaker?(sc.speaker+" says in Vietnamese"+(sc.tone?", "+sc.tone:"")+': "'+line+'" Only '+sc.speaker+" speaks in this shot, nobody else talks."):"No one speaks in this shot, only sounds and reactions.";
+    if(f.app==="kling")
+      return ratio+" video, "+a.sec+" seconds, shot "+(i+1)+" of "+N+" of a comedy short film. "+dot(sc.place)+" "+(chars?"Characters: "+chars+" ":"")+dot(sc.action)+" "+talk+" Camera: "+dot(sc.camera)+" Sound: "+dot(sc.sfx)+(sc.cont?" Continuity: "+dot(sc.cont):"")+" Keep each character exactly as described. No subtitles, no captions, no text on screen."
+    return ratio+" cinematic video, "+a.sec+" seconds, shot "+(i+1)+" of "+N+" of a Vietnamese comedy short film, "+GEN[f.genre][1].split(":")[0].toLowerCase()+" tone, natural comedic timing, realistic lighting.\n"+
+      "Setting: "+dot(sc.place)+"\n"+(chars?"Characters in this shot: "+chars+"\n":"")+
+      "Action: "+dot(sc.action)+"\n"+"Dialogue: "+talk+"\n"+
+      "Camera: "+dot(sc.camera)+"\nSound: "+dot(sc.sfx)+(sc.cont?"\nContinuity: "+dot(sc.cont):"")+
+      "\nKeep every character's face, hair and outfit exactly as described. No subtitles, no captions, no text, logos or watermarks on screen."}
+  function names(){return F().chars.map(function(c){return c.name}).filter(Boolean)}
+  function cpy(t,btn){try{navigator.clipboard.writeText(t)}catch(e){var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();document.execCommand("copy");x.remove()}
+    if(btn){var o=btn.textContent;btn.textContent="Đã chép ✓";setTimeout(function(){btn.textContent=o},1600)}}
+  function info(){var f=F(),a=APP[f.app];g("fmInfo").textContent="Mỗi cảnh "+a.sec+" giây, lời thoại tối đa khoảng "+a.words+" từ để kịp nói. Tổng khoảng "+(f.n*a.sec)+" giây."}
+  function chars(){
+    var f=F();g("fmChars").innerHTML=f.chars.map(function(c,i){
+      return '<div class="fmch" data-c="'+i+'"><div class="r1"><input data-ff="name" placeholder="Tên (VD: Bác Tư)" value="'+esc(c.name)+'"><input data-ff="voice" placeholder="Giọng nói (VD: giọng khàn, nói chậm)" value="'+esc(c.voice)+'" style="flex:1"><button class="g" data-ph="'+i+'" title="Đọc ngoại hình từ ảnh (miễn phí điểm)">📷</button><button class="g" data-del="'+i+'">✕</button></div><input data-ff="look" placeholder="Ngoại hình, trang phục (VD: ông 55 tuổi, bụng bia, áo ba lỗ trắng, kính dày)" value="'+esc(c.look)+'"></div>'}).join("");
+    g("fmAdd").style.display=f.chars.length>=4?"none":""}
+  function out(){
+    var f=F(),o=g("fmOut");if(!f.script||!f.script.scenes||!f.script.scenes.length){o.innerHTML="";return}
+    var sc=f.script.scenes,nm=names();
+    var h='<div class="agbox" style="margin-top:14px"><b>'+esc(f.script.title||"Kịch bản")+'</b><p class="s" style="margin:4px 0 0">'+esc(f.script.logline||"")+'</p></div>'+
+      '<div class="row" style="justify-content:flex-start;margin:8px 0"><button id="fmCopyAll">📋 Sao chép tất cả prompt</button><button class="g" id="fmCopyDlg">💬 Sao chép bảng thoại</button></div>'+
+      '<p class="s" style="margin:0 0 6px">Sửa lời thoại hoặc người nói ngay dưới đây, prompt của cảnh đó tự cập nhật. Tạo mỗi cảnh thành một video riêng rồi ghép lại theo thứ tự.</p>';
+    sc.forEach(function(s,i){
+      var opts='<option value="">(không thoại)</option>'+nm.map(function(n){return '<option'+(n===s.speaker?' selected':'')+'>'+esc(n)+'</option>'}).join("");
+      h+='<div class="fmsc" data-s="'+i+'"><div class="hd"><b>Cảnh '+(i+1)+' · '+APP[f.app].sec+'s</b><button class="g" data-cp="'+i+'">Sao chép prompt</button></div>'+
+        (s.gag?'<div class="fmgag">😄 '+esc(s.gag)+'</div>':'')+
+        '<div class="ln"><select data-sp="'+i+'">'+opts+'</select><input data-ln="'+i+'" placeholder="Lời thoại tiếng Việt" value="'+esc(s.line||"")+'"></div>'+
+        '<pre class="'+(OPEN["fm"+i]?'':'cl')+'" data-pk="fm'+i+'">'+esc(build(i))+'</pre><button class="tg" data-tg="fm'+i+'">'+(OPEN["fm"+i]?'▲ Thu gọn':'▼ Xem đầy đủ')+'</button></div>'});
+    o.innerHTML=h}
+  function refresh(i){var pre=document.querySelector('[data-pk="fm'+i+'"]');if(pre)pre.textContent=build(i)}
+  function setup(){
+    var f=F();g("fmGenre").innerHTML=Object.keys(GEN).map(function(k){return '<option value="'+k+'">'+GEN[k][0]+'</option>'}).join("");
+    g("fmApp").innerHTML=Object.keys(APP).map(function(k){return '<option value="'+k+'">'+APP[k].n+'</option>'}).join("");
+    g("fmN").innerHTML=[3,4,5,6,8].map(function(n){return '<option value="'+n+'">'+n+' cảnh</option>'}).join("");
+    g("fmGenre").value=f.genre;g("fmApp").value=f.app;g("fmN").value=String(f.n);if(g("fmN").value!==String(f.n)){f.n=5;g("fmN").value="5"}g("fmRatio").value=f.ratio;g("fmIdea").value=f.idea;
+    ["fmGenre","fmApp","fmN","fmRatio"].forEach(function(id){g(id).addEventListener("change",function(){var f=F();f.genre=g("fmGenre").value;f.app=g("fmApp").value;f.n=+g("fmN").value;f.ratio=g("fmRatio").value;save();info();if(f.script)out()})});
+    g("fmIdea").addEventListener("input",function(){F().idea=g("fmIdea").value;save()});
+    g("fmChars").addEventListener("input",function(e){var b=e.target.closest("[data-c]");if(!b)return;var fl=e.target.getAttribute("data-ff");if(!fl)return;F().chars[+b.getAttribute("data-c")][fl]=e.target.value;save()});
+    g("fmChars").addEventListener("change",function(e){if(e.target.getAttribute("data-ff")==="name"&&F().script)out()});
+    g("fmChars").addEventListener("click",function(e){
+      var d=e.target.closest("[data-del]");if(d){var f=F();if(f.chars.length>1){f.chars.splice(+d.getAttribute("data-del"),1);save();chars();if(f.script)out()}return}
+      var p=e.target.closest("[data-ph]");if(p){var idx=+p.getAttribute("data-ph"),inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+        inp.onchange=function(){var fl=inp.files&&inp.files[0];if(!fl)return;var c=F().chars[idx];p.textContent="…";
+          shrink(fl,768,async function(d){try{var r=await window.SMP.json("Describe the visible appearance of the person or character in this image for an AI video generator, in English, at most 30 words: apparent gender and age, face shape, hair color and style, skin tone, clothing and accessories. Do not name or identify anyone. Return ONLY a JSON object with key desc.",{images:[d],cache:false});c.look=String((r&&r.desc)||"").trim()}catch(er){g("fmMsg").textContent=ERRVI((er&&er.code)||"lỗi")}save();chars();if(F().script)out()})};inp.click()}});
+    g("fmAdd").onclick=function(){var f=F();if(f.chars.length<4){f.chars.push({name:"",look:"",voice:""});save();chars()}};
+    g("fmOut").addEventListener("click",function(e){
+      var c=e.target.closest("[data-cp]");if(c){cpy(build(+c.getAttribute("data-cp")),c);return}
+      if(e.target.id==="fmCopyAll"){var f=F();cpy(f.script.scenes.map(function(s,i){return "=== CẢNH "+(i+1)+" ===\n"+build(i)}).join("\n\n"),e.target);return}
+      if(e.target.id==="fmCopyDlg"){var f2=F();cpy(f2.script.scenes.map(function(s,i){return (i+1)+". "+(s.speaker?s.speaker+": "+s.line:"(không thoại)")}).join("\n"),e.target)}});
+    g("fmOut").addEventListener("input",function(e){var i=e.target.getAttribute("data-ln");if(i!==null){var f=F();f.script.scenes[+i].line=e.target.value;save();refresh(+i)}});
+    g("fmOut").addEventListener("change",function(e){var i=e.target.getAttribute("data-sp");if(i!==null){var f=F();f.script.scenes[+i].speaker=e.target.value;save();refresh(+i)}});
+    g("fmGo").onclick=gen;info();chars();out()}
+  async function gen(){
+    var f=F(),a=APP[f.app],msg=g("fmMsg"),btn=g("fmGo");
+    if(!window.SMP){msg.textContent="Chưa kết nối AI, tải lại trang.";return}
+    f.idea=g("fmIdea").value.trim();
+    var given=f.chars.filter(function(c){return c.name.trim()}).map(function(c){return "- "+c.name.trim()+(c.look?": look: "+c.look:"")+(c.voice?"; voice: "+c.voice:"")}).join("\n");
+    var p="You are a comedy writer for AI-generated short films (Veo 3, Flow, Kling). Write one funny short film of exactly "+f.n+" shots, each shot "+a.sec+" seconds long.\n\n"+
+      "COMEDY STYLE: "+GEN[f.genre][1]+"\n\n"+
+      "CRAFT RULES:\n- Shot 1 is the setup: a normal-looking situation with one small odd detail.\n- Middle shots escalate: each one funnier and more absurd than the last (rule of three).\n- The second to last shot is the absurd peak.\n- The last shot is the punchline: a twist or a callback to shot 1, ideally visual.\n- Prefer physical and visual gags and deadpan reactions, because AI video renders visuals better than wordplay.\n- At most two characters on screen in a shot and at most one person speaks per shot; use reaction shots for the others.\n- Dialogue is natural spoken Vietnamese, colloquial, short, at most "+a.words+" words per shot so it fits "+a.sec+" seconds. Some shots may have no dialogue.\n- Every shot is self-contained: describe place, who is present and what they do without relying on pronouns from earlier shots.\n- No on-screen text, no real people or celebrities, no real brands, no hate or cruelty toward real groups, no gore. Slapstick must be cartoonish and harmless.\n\n"+
+      "IDEA: "+(f.idea||"none given, invent a fresh original situation that fits the style")+"\n\n"+
+      "CHARACTERS GIVEN BY THE USER (keep these exact names; fill in empty looks and voices; add up to "+(4-f.chars.filter(function(c){return c.name.trim()}).length)+" more only if the story needs them):\n"+(given||"none, invent 2 or 3 memorable characters with short Vietnamese first names or nicknames")+"\n\n"+
+      "Return ONLY a JSON object with keys: title (Vietnamese), logline (Vietnamese, one sentence), characters (array of objects with keys name, look (English, at most 30 words: age, build, face, hair, outfit, one memorable trait), voice (English, at most 8 words)), scenes (array of exactly "+f.n+" objects with keys: place (English), present (array of character names on screen), action (English, what happens, include the visual gag), gag (Vietnamese, one short line explaining why it is funny), speaker (character name or empty string), line (Vietnamese dialogue or empty string), tone (English, how it is said, 2 to 4 words), camera (English), sfx (English, sounds and ambience), cont (English, what carries over from the previous shot, empty for shot 1)).";
+    btn.disabled=true;msg.textContent="Đang viết kịch bản…";
+    try{
+      var r=await window.SMP.json(p,{cache:false});
+      if(!r||!Array.isArray(r.scenes)||!r.scenes.length)throw {code:"bad"};
+      var sc=r.scenes.slice(0,f.n).map(function(s){return{place:String(s.place||""),present:Array.isArray(s.present)?s.present.map(String):[],action:String(s.action||""),gag:String(s.gag||""),speaker:String(s.speaker||""),line:String(s.line||""),tone:String(s.tone||""),camera:String(s.camera||"medium shot, steady"),sfx:String(s.sfx||"natural ambience"),cont:String(s.cont||"")}});
+      var rc=Array.isArray(r.characters)?r.characters:[],cur=f.chars.filter(function(c){return c.name.trim()});
+      rc.forEach(function(c){var nm=String((c&&c.name)||"").trim();if(!nm)return;var ex=cur.filter(function(x){return x.name.trim()===nm})[0];
+        if(ex){if(!ex.look)ex.look=String(c.look||"");if(!ex.voice)ex.voice=String(c.voice||"")}else if(cur.length<4)cur.push({name:nm,look:String(c.look||""),voice:String(c.voice||"")})});
+      f.chars=cur.length?cur:f.chars;
+      f.script={title:String(r.title||"Phim ngắn"),logline:String(r.logline||""),scenes:sc};
+      save();chars();out();msg.textContent="Xong. Kiểm tra lời thoại rồi sao chép prompt từng cảnh."
+    }catch(e){msg.textContent=ERRVI((e&&e.code)||(e&&e.name)||"lỗi")}
+    btn.disabled=false}
+  var ready=false;
+  window.fmInit=function(){if(!ready){ready=true;setup();g("fmCost").textContent="Viết kịch bản tốn 1 điểm (tự hoàn lại nếu lỗi). Đọc ngoại hình từ ảnh nhân vật (nút 📷) không tốn điểm."}};
+  if(document.body.classList.contains("fm"))window.fmInit();
 })();
 </script>
 </body>
