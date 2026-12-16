@@ -104,7 +104,24 @@ pre.cl{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:
 #authBox .box .s,#authBox .box label{color:#6b6a66}
 #authBox .box input{background:#faf9f7;color:#1d1d1b;border-color:#dedcd6}
 @media (prefers-color-scheme:dark){#authBox .box{background:rgba(33,33,32,.92);color:#efeeea}#authBox .box .s,#authBox .box label{color:#9b9a94}#authBox .box input{background:#2a2a28;color:#efeeea;border-color:#3a3a37}}
-@media (prefers-reduced-motion:reduce){#authBox .bg i,#authBox .fl b{animation:none}#authBox .fl{display:none}}
+#authBox .fl,#authBox .dd{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;overflow:hidden}
+#authBox .bg{top:0;left:0;right:0;bottom:0}
+#authBox .fl b{background:rgba(255,255,255,.2);-webkit-backdrop-filter:none;backdrop-filter:none}
+#authBox .dd svg{position:absolute;fill:none;stroke:rgba(255,255,255,.55);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#authBox .dd svg path,#authBox .dd svg circle,#authBox .dd svg rect,#authBox .dd svg polyline{stroke-dasharray:240;stroke-dashoffset:240;animation:drw 7s ease-in-out infinite}
+@keyframes drw{0%{stroke-dashoffset:240}35%,70%{stroke-dashoffset:0}100%{stroke-dashoffset:-240}}
+#authBox .dd svg{animation:flt 9s ease-in-out infinite alternate}
+@keyframes flt{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-22px) rotate(8deg)}}
+#authBox .cube{position:absolute;width:54px;height:54px;transform-style:preserve-3d;animation:spin 16s linear infinite}
+#authBox .cube s{position:absolute;inset:0;width:54px;height:54px;border:1.6px solid rgba(255,255,255,.55);background:rgba(255,255,255,.07);box-shadow:inset 0 0 14px rgba(255,255,255,.12)}
+#authBox .cube s:nth-child(1){transform:translateZ(27px)}#authBox .cube s:nth-child(2){transform:rotateY(180deg) translateZ(27px)}
+#authBox .cube s:nth-child(3){transform:rotateY(90deg) translateZ(27px)}#authBox .cube s:nth-child(4){transform:rotateY(-90deg) translateZ(27px)}
+#authBox .cube s:nth-child(5){transform:rotateX(90deg) translateZ(27px)}#authBox .cube s:nth-child(6){transform:rotateX(-90deg) translateZ(27px)}
+@keyframes spin{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+#authBox .ring{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.4);box-shadow:0 0 22px rgba(255,255,255,.18),inset 0 0 18px rgba(255,255,255,.12);animation:rng 12s linear infinite}
+@keyframes rng{from{transform:rotateX(68deg) rotateZ(0)}to{transform:rotateX(68deg) rotateZ(360deg)}}
+#authBox .orb{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(255,255,255,.25) 35%,rgba(255,255,255,.05) 70%);box-shadow:0 10px 30px rgba(0,0,0,.25);animation:flt 11s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){#authBox .bg i{animation-duration:60s}#authBox .fl b{animation-duration:40s!important}#authBox .cube{animation-duration:50s}#authBox .ring{animation-duration:40s}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pickbox{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .thumb.big{width:100%;max-width:150px;height:150px}
@@ -371,7 +388,7 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <p class="s" id="hpLeft" style="margin:6px 0 0">Hỏi trợ giúp không tốn điểm.</p>
 </div>
 </div></div>
-<div id="authBox" class="ovl" style="display:none"><div class="bg"><i></i><i></i><i></i><i></i></div><div class="fl" id="auFl"></div>
+<div id="authBox" class="ovl" style="display:none"><div class="bg"><i></i><i></i><i></i><i></i></div><div class="dd" id="auDd"></div><div class="fl" id="auFl"></div>
 <div class="hero"><h1>Bộ tạo prompt video</h1><p>Tạo video review bán hàng cho mọi ngành hàng, nhanh và nhất quán</p></div>
 <div class="box">
 <div class="ttl">Đăng nhập để dùng</div>
@@ -1287,6 +1304,24 @@ async function gPick(i){
 (function(){
   var T=["Thời trang","Mỹ phẩm","Đồ ăn","Đồ gia dụng","Công nghệ","Mẹ và bé","Nội thất","Sức khoẻ","Thể thao","Thú cưng","Đồ chơi","Phụ kiện","Du lịch","Giáo dục"],f=document.getElementById("auFl");
   if(!f)return;
+  var dd=document.getElementById("auDd");
+  if(dd){var S2=function(x,y,w,body,dl){return '<svg style="left:'+x+'%;top:'+y+'%;width:'+w+'px;height:'+w+'px;animation-delay:'+dl+'s" viewBox="0 0 48 48">'+body+'</svg>'};
+    var ic=[
+      ['<rect x="6" y="14" width="36" height="26" rx="5"/><circle cx="24" cy="27" r="7"/><path d="M16 14l3-6h10l3 6"/>',6,10,58],
+      ['<rect x="6" y="8" width="36" height="32" rx="6"/><path d="M20 17l12 7-12 7z"/>',80,8,56],
+      ['<path d="M10 16h28l-2 24H12z"/><path d="M17 16a7 7 0 0114 0"/>',84,46,52],
+      ['<path d="M24 6l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/>',8,52,50],
+      ['<path d="M24 40S6 29 6 17a9 9 0 0118-3 9 9 0 0118 3c0 12-18 23-18 23z"/>',46,84,48],
+      ['<path d="M6 40l8-24 14 14z"/><path d="M30 8l2 5M38 12l-4 3M40 22l-5-1"/>',70,78,50],
+      ['<path d="M8 36l10-14 8 8 12-18"/><polyline points="30,12 38,12 38,20"/>',22,84,52],
+      ['<circle cx="24" cy="24" r="16"/><path d="M24 14v10l7 4"/>',90,70,44]];
+    var o=ic.map(function(a,i){return S2(a[1],a[2],a[3],a[0],-i*0.9)}).join("");
+    o+='<div class="cube" style="left:14%;top:30%"><s></s><s></s><s></s><s></s><s></s><s></s></div>';
+    o+='<div class="cube" style="left:78%;top:68%;width:40px;height:40px;animation-duration:22s;animation-direction:reverse"><s style="width:40px;height:40px;transform:translateZ(20px)"></s><s style="width:40px;height:40px;transform:rotateY(180deg) translateZ(20px)"></s><s style="width:40px;height:40px;transform:rotateY(90deg) translateZ(20px)"></s><s style="width:40px;height:40px;transform:rotateY(-90deg) translateZ(20px)"></s><s style="width:40px;height:40px;transform:rotateX(90deg) translateZ(20px)"></s><s style="width:40px;height:40px;transform:rotateX(-90deg) translateZ(20px)"></s></div>';
+    o+='<div style="position:absolute;left:62%;top:14%;perspective:600px"><div class="ring" style="width:90px;height:90px"></div></div>';
+    o+='<div style="position:absolute;left:4%;top:74%;perspective:600px"><div class="ring" style="width:70px;height:70px;animation-duration:16s"></div></div>';
+    o+='<div class="orb" style="left:70%;top:36%;width:34px;height:34px"></div><div class="orb" style="left:30%;top:16%;width:22px;height:22px;animation-delay:-4s"></div><div class="orb" style="left:50%;top:70%;width:28px;height:28px;animation-delay:-7s"></div>';
+    dd.innerHTML=o}
   f.innerHTML=T.map(function(t,i){var l=4+((i*29)%84),d=14+((i*7)%11),dl=-((i*5.3)%d);return '<b style="left:'+l+'%;animation-duration:'+d+'s;animation-delay:'+dl+'s">'+t+'</b>'}).join("");
 })();
 
