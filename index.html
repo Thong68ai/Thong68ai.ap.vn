@@ -105,6 +105,34 @@ pre.cl{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:
 #authBox .hero h1{margin:0 0 4px;font-size:clamp(26px,6vw,36px);line-height:1.15;text-shadow:0 2px 18px rgba(0,0,0,.45)}
 #authBox .hero p{margin:0;font-size:clamp(15px,3.6vw,18px);opacity:.92;text-shadow:0 1px 10px rgba(0,0,0,.5)}
 #authBox .box{position:relative;background:rgba(255,255,255,.94);color:#1d1d1b;box-shadow:0 20px 60px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+#authBox{overflow-y:auto;overflow-x:hidden;justify-content:flex-start;-webkit-overflow-scrolling:touch}
+#authBox .bg,#authBox .fl,#authBox .dd{position:fixed!important}
+#authBox>.hero,#authBox>.box,#authBox>.lp{position:relative;z-index:2;flex:none}
+#authBox .bg,#authBox .fl,#authBox .dd{z-index:0}#authBox .fl b,#authBox .dd *{z-index:0}
+#authBox .fl,#authBox .dd{transition:opacity .4s}#authBox.sc .fl,#authBox.sc .dd{opacity:.12}#authBox .lp h2::before,#authBox .lp h2::after{display:none!important;content:none!important}
+#authBox>.hero:first-of-type{margin-top:auto}
+#authBox .lp{width:100%;max-width:560px;color:#fff;margin:6px auto auto;padding-bottom:40px}
+#authBox .lp h2{font-size:25px;line-height:1.2;text-align:center;margin:26px 0 6px;color:#fff}
+#authBox .lp .sub{text-align:center;color:rgba(255,255,255,.82);font-size:16px;margin:0 0 16px;line-height:1.45}
+#authBox .lp .gr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#authBox .lp .cd{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#authBox .lp .cd b{display:block;font-size:16px;margin:4px 0 4px;color:#fff}
+#authBox .lp .cd span{font-size:14px;line-height:1.4;color:rgba(255,255,255,.82)}
+#authBox .lp .cd i{font-style:normal;font-size:26px}
+#authBox .lp .st{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+#authBox .lp .st em{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#3b82f6);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800}
+#authBox .lp .st b{display:block;font-size:16px}#authBox .lp .st span{font-size:14px;line-height:1.4;color:rgba(255,255,255,.82)}
+#authBox .lp .sv{background:linear-gradient(135deg,rgba(124,92,255,.5),rgba(59,130,246,.45));border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:16px}
+#authBox .lp .sv ul{margin:6px 0 0;padding-left:20px;font-size:15px;line-height:1.55}
+#authBox .lp details{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+#authBox .lp summary{font-weight:700;font-size:15px;cursor:pointer}
+#authBox .lp details p{margin:8px 0 0;font-size:14px;line-height:1.5;color:rgba(255,255,255,.85)}
+#authBox .lp .cta{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:20px}
+#authBox .lp .cta button,#authBox .lp .cta a{width:100%;max-width:340px;text-align:center;text-decoration:none;box-sizing:border-box}
+#authBox .lp .cta a{display:block;padding:13px;border-radius:14px;border:1.5px solid rgba(255,255,255,.5);color:#fff;font-weight:700}
+#authBox .hero .more{display:inline-block;margin-top:8px;color:#fff;font-weight:700;text-decoration:underline;font-size:15px;cursor:pointer}
+@media (max-width:380px){#authBox .lp .gr{grid-template-columns:1fr}}
 #authBox .box .s,#authBox .box label{color:#6b6a66}
 #authBox .box input{background:#faf9f7;color:#1d1d1b;border-color:#dedcd6}
 @media (prefers-color-scheme:dark){#authBox .box{background:rgba(33,33,32,.92);color:#efeeea}#authBox .box .s,#authBox .box label{color:#9b9a94}#authBox .box input{background:#2a2a28;color:#efeeea;border-color:#3a3a37}}
@@ -409,7 +437,7 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 </div>
 </div></div>
 <div id="authBox" class="ovl" style="display:none"><div class="bg"><i></i><i></i><i></i><i></i></div><div class="dd" id="auDd"></div><div class="fl" id="auFl"></div>
-<div class="hero"><h1>Bộ tạo prompt video</h1><p>Tạo video review bán hàng cho mọi ngành hàng, nhanh và nhất quán</p></div>
+<div class="hero"><h1>Bộ tạo prompt video</h1><p>Tạo video review bán hàng cho mọi ngành hàng, nhanh và nhất quán</p><a class="more" data-lpgo="lp">Xem công cụ làm được gì ↓</a></div>
 <div class="box">
 <div class="ttl">Đăng nhập để dùng</div>
 <p class="s" id="auHint" style="margin:0 0 6px"></p>
@@ -417,7 +445,37 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <label>Mật khẩu (ít nhất 8 ký tự)</label><input id="auPass" type="password" autocomplete="current-password">
 <div class="row" style="margin-top:12px;justify-content:flex-start"><button id="auLogin">Đăng nhập</button><button class="g" id="auReg">Tạo tài khoản</button></div>
 <p class="s" id="auMsg" style="margin-top:10px"></p>
-</div></div>
+</div>
+<div class="lp" id="lp">
+<h2>Từ một sản phẩm đến cả bộ video bán hàng trong vài phút</h2>
+<p class="sub">Thong68ai viết kịch bản, hook giật gân và prompt cho từng cảnh bằng tiếng Việt. Bạn chỉ cần sao chép sang Veo, Flow, Kling, Seedance… để tạo video.</p>
+<div class="st"><em>1</em><div><b>Nhập sản phẩm</b><span>Gõ mô tả hoặc chụp ảnh sản phẩm. Công cụ tự đọc ảnh giúp bạn.</span></div></div>
+<div class="st"><em>2</em><div><b>Chọn content và cài đặt</b><span>Chọn loại video, hook, nhân vật, giọng nói, phong cách. AI viết nhiều content khác nhau cho bạn chọn.</span></div></div>
+<div class="st"><em>3</em><div><b>Sao chép prompt, tạo video</b><span>Mỗi cảnh có prompt hoàn chỉnh, giữ nhân vật và sản phẩm đồng nhất. Dán vào app video là xong.</span></div></div>
+<h2>Công cụ làm được gì</h2>
+<div class="gr">
+<div class="cd"><i>🎬</i><b>Prompt video đa ngành</b><span>Quảng cáo, review, vlog, kể chuyện, phim ngắn cho mọi ngành hàng.</span></div>
+<div class="cd"><i>🔥</i><b>Hook thu hút người xem</b><span>Nhiều kiểu hook khác nhau, mỗi content một kiểu, không lặp lại kịch bản cũ.</span></div>
+<div class="cd"><i>🧑‍🎤</i><b>Nhân vật và sản phẩm nhất quán</b><span>Khoá ngoại hình và giọng nói để các cảnh nhìn như cùng một video.</span></div>
+<div class="cd"><i>✨</i><b>Hiệu ứng 3D</b><span>Hiệu ứng minh hoạ đúng lời thoại, không chèn chữ lên hình.</span></div>
+<div class="cd"><i>🖼</i><b>Tạo ảnh quảng cáo</b><span>Ảnh review, studio, nghệ thuật, điện ảnh cho sản phẩm.</span></div>
+<div class="cd"><i>😂</i><b>Làm phim ngắn hài</b><span>Nhập ý tưởng, nhận kịch bản nhiều cảnh với lời thoại khớp từng nhân vật.</span></div>
+</div>
+<h2>Tiết kiệm thời gian và tiền bạc</h2>
+<div class="sv"><b>So với tự làm hoặc thuê người viết kịch bản:</b><ul>
+<li>Không phải nghĩ kịch bản và viết prompt tiếng Anh cho từng cảnh. Công cụ làm thay trong vài phút.</li>
+<li>Dùng theo điểm, dùng bao nhiêu trả bấy nhiêu, không phải đăng ký nhiều gói công cụ.</li>
+<li>Viết lỗi hoặc máy chủ bận thì tự hoàn điểm. Đọc ảnh tham chiếu và hỏi trợ giúp không tốn điểm.</li>
+<li>Một lần nhập sản phẩm, tạo được nhiều content để thử nhiều hướng và chọn hướng hiệu quả nhất.</li>
+<li>Giới thiệu bạn bè dùng công cụ, bạn nhận điểm khi họ nạp tiền.</li></ul></div>
+<h2>Câu hỏi thường gặp</h2>
+<details><summary>Tôi không biết tiếng Anh có dùng được không?</summary><p>Được. Bạn nhập tiếng Việt, công cụ tự tạo prompt tiếng Anh phù hợp cho các app tạo video.</p></details>
+<details><summary>Công cụ có tự tạo ra video không?</summary><p>Công cụ tạo kịch bản và prompt hoàn chỉnh. Bạn sao chép sang app tạo video bạn đang dùng như Veo, Flow, Kling.</p></details>
+<details><summary>Điểm là gì? Mua thế nào?</summary><p>Mỗi lần viết content tốn một số điểm. Bạn nạp điểm bằng chuyển khoản QR, hệ thống cộng điểm tự động sau khi nhận tiền.</p></details>
+<details><summary>Cần hỗ trợ thì liên hệ ở đâu?</summary><p>Nhắn Zalo 0977 247 779, hoặc bấm nút Trợ giúp trong công cụ.</p></details>
+<div class="cta"><button data-lpgo="top">Tạo tài khoản ngay</button><a href="https://zalo.me/0977247779" target="_blank" rel="noopener">Hỏi trước qua Zalo</a></div>
+</div>
+</div>
 <div id="acBox" class="ovl" style="display:none"><div class="box">
 <div class="row" style="flex-wrap:nowrap"><div class="ttl" id="acMail" style="word-break:break-all"></div><button class="d" id="acClose">Đóng</button></div>
 <p class="s" id="acInfo" style="margin:0 0 8px"></p>
@@ -1019,6 +1077,8 @@ function updateSums(){
   Object.keys(m).forEach(function(k){var e=document.querySelector('[data-sum="'+k+'"]');if(e)e.textContent=m[k]});
 }
 
+document.addEventListener("click",function(e){var g=e.target.closest("[data-lpgo]");if(!g)return;var a=$("authBox");if(g.getAttribute("data-lpgo")==="lp"){var t=$("lp");a.scrollTo({top:t.offsetTop-10,behavior:"smooth"})}else{a.scrollTo({top:0,behavior:"smooth"});setTimeout(function(){try{$("auEmail").focus()}catch(x){}},400)}});
+(function(){var a=document.getElementById("authBox");if(a)a.addEventListener("scroll",function(){a.classList.toggle("sc",a.scrollTop>90)},{passive:true})})();
 function ttSet(n,noScroll){n=String(n);if(n!=="1"&&n!=="2"&&n!=="3")n="1";S.tt=n;document.body.setAttribute("data-tt",n);document.querySelectorAll("#ttBar button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tt")===n)});if(n==="3"){try{renderOut()}catch(e){}}try{save()}catch(e){}if(!noScroll)window.scrollTo(0,0)}
 window.ttSet=ttSet;
 document.addEventListener("click",function(e){var b=e.target.closest("#ttBar button");if(b){ttSet(b.getAttribute("data-tt"));return}var g=e.target.closest("[data-gotab]");if(g)ttSet(g.getAttribute("data-gotab"))});
