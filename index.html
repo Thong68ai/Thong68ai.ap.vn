@@ -57,6 +57,10 @@ details.sub[open]>summary::before{content:"▾"}
 .sum2{margin-left:auto;font-size:14px;font-weight:400;color:var(--mut)}
 .sub2{font-weight:600;font-size:17px;margin:0 0 4px}
 body.lite .adv{display:none!important}
+body.tool.nohint main p.s:not([id$="Msg"]):not(#noAi):not(#out p.s):not(.keep),body.tool.nohint #vtHint,body.tool.nohint #vsHint,body.tool.nohint #stHint,body.tool.nohint #rvHTx,body.tool.nohint #uvInfo,body.tool.nohint main .tips,body.tool.nohint main summary+p.s{display:none!important}
+body.tool.nohint main .item>p.s{display:none!important}
+body.tool.nohint header.top .s2{display:none}
+body.tool.nohint main label{margin-top:8px}
 .fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:99px;padding:10px 18px}
 #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(16px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40;max-width:90%}
 #toast.show{opacity:1;transform:translateX(-50%)}
@@ -209,7 +213,7 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 </style>
 </head>
 <body>
-<header class="top"><div><h1>Bộ tạo prompt video</h1><div class="s2">Nhập sản phẩm → chọn content → sao chép prompt</div></div><div class="hbtn"><button class="g" id="hpBtn" aria-label="Trợ giúp">❓<span class="hl"> Trợ giúp</span></button><button class="g" id="ptBtn" style="display:none"></button><button class="g" id="hmBtn" aria-label="Trang chủ" style="display:none">🏠<span class="hl"> Trang chủ</span></button><button class="g" id="advBtn">⚙ Nâng cao</button></div></header>
+<header class="top"><div><h1>Bộ tạo prompt video</h1><div class="s2">Nhập sản phẩm → chọn content → sao chép prompt</div></div><div class="hbtn"><button class="g" id="hpBtn" aria-label="Trợ giúp">❓<span class="hl"> Trợ giúp</span></button><button class="g" id="ptBtn" style="display:none"></button><button class="g" id="hmBtn" aria-label="Trang chủ" style="display:none">🏠<span class="hl"> Trang chủ</span></button><button class="g" id="hintBtn" aria-label="Gợi ý">💡</button><button class="g" id="advBtn">⚙ Nâng cao</button></div></header>
 <div id="hub"><div class="hh">Công cụ sáng tạo</div><p class="hs">Chọn công cụ bạn muốn dùng. Điểm của bạn dùng chung cho mọi công cụ.</p><div class="hgrid" id="hubGrid"></div></div>
 <div id="imgPage"><div class="pg"><p class="s" id="imgOff" style="display:none">Tính năng tạo ảnh chưa được bật trên máy chủ (thiếu khoá OpenAI).</p><section id="imgSec" data-k="img" style="display:none">
 <h2><i class="ic">🖼️</i>Tạo ảnh quảng cáo</h2>
@@ -1032,6 +1036,9 @@ function openSec(k){var sec=document.querySelector('section[data-k="'+k+'"]');if
   function advSync(){document.body.classList.toggle("lite",!S.adv);var b=$("advBtn");b.classList.toggle("on",!!S.adv);b.textContent=S.adv?"⚙ Nâng cao: Bật":"⚙ Nâng cao"}
   $("advBtn").onclick=function(){S.adv=!S.adv;save();advSync();toast(S.adv?"Đã hiện các tuỳ chọn nâng cao.":"Đã ẩn các tuỳ chọn nâng cao.")};
   advSync();
+  function hintSync(){var on=S.hints===1;document.body.classList.toggle("nohint",!on);var b=$("hintBtn");if(b){b.classList.toggle("on",on);b.textContent=on?"💡 Gợi ý: Bật":"💡"}}
+  $("hintBtn").onclick=function(){S.hints=S.hints===1?0:1;save();hintSync();toast(S.hints===1?"Đã hiện chữ gợi ý.":"Đã ẩn chữ gợi ý.")};
+  hintSync();
   $("goOut").onclick=function(){ttSet("3",1);var sec=openSec("out")||document.querySelector('section[data-k="out"]');sec.scrollIntoView({behavior:"smooth",block:"start"})};
   var PRE=window.PRESTY;
   function stSync(){var k="";for(var x in PRE)if(PRE[x]===S.style)k=x;$("stSel").value=k}
