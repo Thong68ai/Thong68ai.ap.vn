@@ -279,15 +279,19 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <label>Mô tả sản phẩm bằng chữ (tên, công dụng, thành phần…)</label>
 <textarea id="product" placeholder="VD: nước hoa Palace 50ml, hương hoa cỏ gỗ, tầng hương cam, lan, đàn hương"></textarea>
 <div class="row" id="ocrBox" style="display:none;margin-top:6px;justify-content:flex-start"><label class="chip" style="margin:0">📷 Đọc chữ từ ảnh mô tả<input type="file" accept="image/*" id="ocrFile" style="display:none"></label><span class="s" id="ocrMsg" style="margin:0"></span></div>
+<div class="row" style="justify-content:flex-start;margin-top:8px"><button class="g" id="newProd">🆕 Làm sản phẩm mới</button><span class="s" id="npMsg" style="margin:0"></span></div>
 </section>
 
 <section data-k="prod2" data-tt="2">
-<h2><i class="ic">🔒</i>Ảnh và ngoại hình sản phẩm</h2>
+<h2><i class="ic">🔒</i>Ảnh sản phẩm và nhân vật</h2>
 <label>Ngoại hình sản phẩm (ngắn, giữ cố định mọi cảnh)</label>
 <input id="look" placeholder="VD: frosted glass bottle, gold cap, white PALACE label">
 <label>Ảnh tham chiếu sản phẩm (ảnh hũ/chai thật, khác với ảnh mô tả chữ)</label>
 <div class="row" style="justify-content:flex-start"><img id="pimgView" class="thumb" alt="" style="display:none"><label class="chip" style="margin:0">📷 Chọn ảnh<input type="file" accept="image/*" id="pimg" style="display:none"></label><button class="d" id="pimgDel" style="display:none">Xoá ảnh</button><span class="s" id="pimgMsg" style="margin:0"></span></div>
-<div class="row" style="justify-content:flex-start;margin-top:10px"><button class="g" id="plockBtn">🔒 Khoá sản phẩm</button><button class="g" id="newProd">+ Sản phẩm mới</button><span class="s" id="npMsg" style="margin:0"></span></div>
+<div class="row" style="justify-content:flex-start;margin-top:10px"><button class="g" id="plockBtn">🔒 Khoá sản phẩm</button></div>
+<div class="row" style="margin-top:18px;padding-top:12px;border-top:1px solid var(--bd)"><b class="sub2" style="margin:0">🧑‍🎤 Nhân vật</b><button class="g" id="addC">+ Thêm</button></div>
+<p class="s">Ảnh tham chiếu nhân vật dùng để tải lên Veo khi tạo video. Mô tả chữ bên dưới giúp giữ nhân vật giống nhau ở mọi clip.</p>
+<div id="chars"></div>
 </section>
 
 
@@ -335,12 +339,6 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <div><label>Độ dài mỗi cảnh (giây)</label><select id="dur"><option>5</option><option>8</option><option selected>10</option></select></div>
 </div>
 </details>
-</section>
-
-<section data-k="chars" data-tt="2">
-<div class="row"><h2><i class="ic">🧑‍🎤</i>Nhân vật</h2><button class="g" id="addC">+ Thêm</button></div>
-<p class="s">Ảnh tham chiếu nhân vật dùng để tải lên Veo khi tạo video. Mô tả chữ bên dưới giúp giữ nhân vật giống nhau ở mọi clip.</p>
-<div id="chars"></div>
 </section>
 
 <section data-k="scenes" data-tt="3">
