@@ -181,6 +181,15 @@ body.img #hub{display:none}
 .fmgag{font-size:13px;color:var(--mut);margin:2px 0 6px}
 /* ===== Trang chủ chọn công cụ ===== */
 main{display:none}body.tool main{display:block}
+body.tool main>section[data-tt]{display:none}
+body.tool[data-tt="1"] main>section[data-tt="1"],body.tool[data-tt="2"] main>section[data-tt="2"],body.tool[data-tt="3"] main>section[data-tt="3"]{display:block}
+#ttBar{display:none}
+body.tool #ttBar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--ac);box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+#ttBar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;min-height:58px;border-radius:14px;border:1.5px solid var(--bd,#dedcd6);background:transparent;color:var(--tx);font-size:13px;font-weight:700;line-height:1.15}
+#ttBar button b{font-size:19px;line-height:1}
+#ttBar button.on{border-color:var(--ac);background:rgba(124,92,255,.12);color:var(--ac)}
+body.tool main{padding-bottom:110px}
+body.tool .fab{display:none!important}
 #hub{max-width:980px;margin:0 auto;padding:18px 14px 96px}
 body.tool #hub{display:none}
 body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
@@ -261,11 +270,15 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <main>
 <p class="s" id="noAi" style="display:none">Phiên bản không có Thong68ai: bạn tự nhập mô tả sản phẩm, nhân vật và các cảnh (kèm lời thoại ở mục 4). Các nút đọc ảnh và viết content tự động bị ẩn.</p>
 
-<section data-k="prod">
-<h2><i class="ic">📦</i>1. Sản phẩm</h2>
+<section data-k="prod" data-tt="1">
+<h2><i class="ic">📦</i>Mô tả sản phẩm</h2>
 <label>Mô tả sản phẩm bằng chữ (tên, công dụng, thành phần…)</label>
 <textarea id="product" placeholder="VD: nước hoa Palace 50ml, hương hoa cỏ gỗ, tầng hương cam, lan, đàn hương"></textarea>
 <div class="row" id="ocrBox" style="display:none;margin-top:6px;justify-content:flex-start"><label class="chip" style="margin:0">📷 Đọc chữ từ ảnh mô tả<input type="file" accept="image/*" id="ocrFile" style="display:none"></label><span class="s" id="ocrMsg" style="margin:0"></span></div>
+</section>
+
+<section data-k="prod2" data-tt="2">
+<h2><i class="ic">🔒</i>Ảnh và ngoại hình sản phẩm</h2>
 <label>Ngoại hình sản phẩm (ngắn, giữ cố định mọi cảnh)</label>
 <input id="look" placeholder="VD: frosted glass bottle, gold cap, white PALACE label">
 <label>Ảnh tham chiếu sản phẩm (ảnh hũ/chai thật, khác với ảnh mô tả chữ)</label>
@@ -275,15 +288,13 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 
 
 
-<section data-k="set">
-<h2><i class="ic">✍️</i>2. Content, giọng nói và phong cách</h2>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">
+<section data-k="set" data-tt="1">
+<h2><i class="ic">✍️</i>Viết content</h2>
+<div style="margin-bottom:6px">
 <div><label>Loại video</label><select id="vtype"><option value="review">Review sản phẩm</option><option value="ad">Quảng cáo bán hàng</option><option value="vlog">Vlog</option><option value="story">Kể chuyện</option><option value="edu">Giáo dục</option><option value="short">Phim ngắn</option></select></div>
-<div><label>Phong cách</label><select id="stSel"><option value="">Tự nhập</option><option value="cine">Điện ảnh</option><option value="real">Chân thực</option><option value="d3">Hoạt hình 3D</option><option value="anime">Anime</option><option value="vn">Cổ trang Việt Nam</option><option value="vint">Vintage</option></select></div>
 </div>
 <p class="s" id="vtHint" style="margin:0 0 4px"></p>
 <div id="vsBox" style="display:none;margin-bottom:6px"><label>Kiểu triển khai</label><select id="vsub"></select><p class="s" id="vsHint" style="margin:4px 0 0"></p></div>
-<p class="s" id="stHint" style="margin:0 0 8px"></p>
 <div id="rvSec" style="display:none">
 <div class="sub2">✨ Viết content review từ mô tả</div>
 <p class="s">Đưa ảnh hoặc nhập mô tả sản phẩm ở trên, ứng dụng sẽ viết sẵn kịch bản review để bạn chọn.</p>
@@ -296,6 +307,13 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <div class="row" style="justify-content:flex-start;margin-top:10px"><button id="rvBtn">Viết content</button><span class="s" id="rvMsg" style="margin:0"></span></div>
 <div id="rvOut" style="margin-top:10px"></div>
 </div>
+<div class="row" style="justify-content:flex-start;margin-top:12px"><button class="g" data-gotab="3">Xem prompt ở bước 3 →</button></div>
+</section>
+
+<section data-k="vs" data-tt="2">
+<h2><i class="ic">⚙️</i>Giọng nói và phong cách</h2>
+<label>Phong cách</label><div><select id="stSel"><option value="">Tự nhập</option><option value="cine">Điện ảnh</option><option value="real">Chân thực</option><option value="d3">Hoạt hình 3D</option><option value="anime">Anime</option><option value="vn">Cổ trang Việt Nam</option><option value="vint">Vintage</option></select></div>
+<p class="s" id="stHint" style="margin:4px 0 8px"></p>
 <details class="sub"><summary>🎙 Giọng nói<span class="sum2" data-sum="voice"></span></summary>
 <label class="adv">Mô tả giọng (giữ cố định mọi clip)</label>
 <input class="adv" id="voice" placeholder="VD: female, late 20s, warm, medium pace">
@@ -315,14 +333,14 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 </details>
 </section>
 
-<section data-k="chars">
-<div class="row"><h2><i class="ic">🧑‍🎤</i>3. Nhân vật</h2><button class="g" id="addC">+ Thêm</button></div>
+<section data-k="chars" data-tt="2">
+<div class="row"><h2><i class="ic">🧑‍🎤</i>Nhân vật</h2><button class="g" id="addC">+ Thêm</button></div>
 <p class="s">Ảnh tham chiếu nhân vật dùng để tải lên Veo khi tạo video. Mô tả chữ bên dưới giúp giữ nhân vật giống nhau ở mọi clip.</p>
 <div id="chars"></div>
 </section>
 
-<section data-k="scenes">
-<div class="row"><h2><i class="ic">🎬</i>4. Các cảnh</h2><button class="g" id="addS">+ Thêm cảnh</button></div>
+<section data-k="scenes" data-tt="3">
+<div class="row"><h2><i class="ic">🎬</i>Các cảnh</h2><button class="g" id="addS">+ Thêm cảnh</button></div>
 <details style="margin-bottom:10px">
 <summary>Dán lời thoại cả video, tự chia theo clip</summary>
 <textarea id="scriptIn" placeholder="Dán toàn bộ lời thoại. App tự chia thành các cảnh, mỗi cảnh tối đa 40 từ cho clip 10 giây."></textarea>
@@ -331,8 +349,8 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <div id="scenes"></div>
 </section>
 
-<section data-k="out">
-<div class="row"><h2><i class="ic">🚀</i>5. Prompt đầu ra</h2><button id="copyAll">Sao chép tất cả</button></div>
+<section data-k="out" data-tt="3">
+<div class="row"><h2><i class="ic">🚀</i>Prompt đầu ra</h2><button id="copyAll">Sao chép tất cả</button></div>
 <p class="s">Mỗi cảnh một prompt, sao chép từng cái để dán vào công cụ tạo video.</p>
 <label>Kiểu prompt</label>
 <div class="chips" id="pmChips"><span class="chip on" data-pm="v">Prompt không lời</span><span class="chip" data-pm="d">Prompt có lời thoại</span><span class="chip" data-pm="u">Giọng đồng nhất</span></div>
@@ -354,7 +372,7 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <div id="out"></div>
 </section>
 
-<section class="adv">
+<section class="adv" data-tt="3">
 <details>
 <summary>Mẹo giữ đồng nhất</summary>
 <ul class="tips">
@@ -416,6 +434,7 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <div class="row" style="margin-top:14px"><button class="g" id="acOut">Đăng xuất</button></div>
 </div></div>
 <button class="fab" id="goOut">Prompt ↓</button>
+<nav id="ttBar" aria-label="Các bước"><button data-tt="1"><b>✍️</b>1. Viết content</button><button data-tt="2"><b>🎛</b>2. Thiết lập</button><button data-tt="3"><b>🎬</b>3. Sản xuất</button></nav>
 <div id="toast"></div>
 <script>
 /* Cầu nối: cho trang gọi Thong68ai qua máy chủ (/api/sample). Khoá API chỉ nằm trên máy chủ. */
@@ -981,6 +1000,7 @@ $("fxTog").addEventListener("click",function(){S.fx=S.fx==="1"?"0":"1";save();pm
 var FIRST=false;try{FIRST=!localStorage.getItem(KEY)}catch(e){}
 load();
 if(FIRST&&!S.pm)S.pm="d";
+setTimeout(function(){ttSet(S.tt||"1",1)},0);
 if(!S.voice){S.voice="female, late 20s, warm, medium pace";S.vg="f"}
 $("style").value=S.style;$("vtype").value=S.vt||"review";$("product").value=S.product;$("ratio").value=S.ratio;$("dur").value=S.dur||"10";$("look").value=S.look||"";$("voice").value=S.voice||"";pimgShow();applyLocks();pmSync();
 renderChars();renderScenes();renderOut();
@@ -994,6 +1014,10 @@ function updateSums(){
     chars:S.chars.length+" nhân vật",scenes:S.scenes.length+" cảnh"};
   Object.keys(m).forEach(function(k){var e=document.querySelector('[data-sum="'+k+'"]');if(e)e.textContent=m[k]});
 }
+
+function ttSet(n,noScroll){n=String(n);if(n!=="1"&&n!=="2"&&n!=="3")n="1";S.tt=n;document.body.setAttribute("data-tt",n);document.querySelectorAll("#ttBar button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tt")===n)});if(n==="3"){try{renderOut()}catch(e){}}try{save()}catch(e){}if(!noScroll)window.scrollTo(0,0)}
+window.ttSet=ttSet;
+document.addEventListener("click",function(e){var b=e.target.closest("#ttBar button");if(b){ttSet(b.getAttribute("data-tt"));return}var g=e.target.closest("[data-gotab]");if(g)ttSet(g.getAttribute("data-gotab"))});
 function openSec(k){var sec=document.querySelector('section[data-k="'+k+'"]');if(sec&&sec.classList.contains("shut")){sec.classList.remove("shut");if(!S.shut)S.shut={};S.shut[k]=0;save()}return sec}
 (function(){
   if(!S.shut)S.shut={chars:1,scenes:1};
@@ -1008,7 +1032,7 @@ function openSec(k){var sec=document.querySelector('section[data-k="'+k+'"]');if
   function advSync(){document.body.classList.toggle("lite",!S.adv);var b=$("advBtn");b.classList.toggle("on",!!S.adv);b.textContent=S.adv?"⚙ Nâng cao: Bật":"⚙ Nâng cao"}
   $("advBtn").onclick=function(){S.adv=!S.adv;save();advSync();toast(S.adv?"Đã hiện các tuỳ chọn nâng cao.":"Đã ẩn các tuỳ chọn nâng cao.")};
   advSync();
-  $("goOut").onclick=function(){var sec=openSec("out")||document.querySelector('section[data-k="out"]');sec.scrollIntoView({behavior:"smooth",block:"start"})};
+  $("goOut").onclick=function(){ttSet("3",1);var sec=openSec("out")||document.querySelector('section[data-k="out"]');sec.scrollIntoView({behavior:"smooth",block:"start"})};
   var PRE=window.PRESTY;
   function stSync(){var k="";for(var x in PRE)if(PRE[x]===S.style)k=x;$("stSel").value=k}
   window.stSync=stSync;
