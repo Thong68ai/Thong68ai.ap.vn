@@ -355,7 +355,7 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <div class="row"><h2><i class="ic">🚀</i>Prompt đầu ra</h2><button id="copyAll">Sao chép tất cả</button></div>
 <p class="s">Mỗi cảnh một prompt, sao chép từng cái để dán vào công cụ tạo video.</p>
 <label>Kiểu prompt</label>
-<div class="chips" id="pmChips"><span class="chip on" data-pm="v">Prompt không lời</span><span class="chip" data-pm="d">Prompt có lời thoại</span><span class="chip" data-pm="u">Giọng đồng nhất</span></div>
+<div class="chips" id="pmChips"><span class="chip on" data-pm="v">Prompt không lời</span><span class="chip" data-pm="d">Prompt có lời thoại</span></div>
 <div id="uvBox" class="item" style="display:none;margin-top:10px"><b>🎙 Giọng đồng nhất</b><p class="s" style="margin:4px 0 8px">Dành cho quảng cáo và vlog quay sản phẩm: một giọng duy nhất từ cảnh đầu đến cảnh cuối, kể cả cảnh chỉ có sản phẩm và không có người.</p><label>Cách dùng giọng</label><select id="uvPlan"><option value="mix">Xen kẽ: có cảnh người nói, có cảnh chỉ sản phẩm với giọng đọc</option><option value="vo">Chỉ sản phẩm, không người, giọng đọc xuyên suốt</option><option value="dub">Hình không lời, tôi tự lồng một giọng AI (đồng nhất 100%)</option></select><p class="s" id="uvInfo" style="margin:6px 0 0">Giọng và vùng miền chọn ở mục Giọng nói. Sau khi đổi cách dùng giọng, bấm Viết content lại để hình khớp.</p></div>
 <div class="chips" id="fxChips" style="margin-top:10px"><span class="chip" id="fxTog" role="switch" aria-checked="false">Hiệu ứng 3D: Tắt</span></div>
 
@@ -620,7 +620,7 @@ function dlg(i,sc){
   var s=sc||S.scenes[i];
   if(!s.dialog||!s.dialog.trim())return draft(i,45,true,sc);
   var c=S.chars.filter(function(x){return s.chars.indexOf(x.id)>-1})[0],who=(c&&c.name)?c.name:"The presenter";
-  return draft(i,S.fx==="1"?70:50,true,sc)+" "+who+" speaks to camera in Vietnamese, "+voiceTxt()+", natural lip-sync, saying"+(S.tm!==false&&s.beats&&s.beats.length>1?" throughout the clip":"")+": “"+s.dialog.trim()+"”";
+  return draft(i,S.fx==="1"?70:50,true,sc)+" "+who+" speaks to camera in Vietnamese, "+voiceTxt()+", natural lip-sync, saying"+(S.tm!==false&&s.beats&&s.beats.length>1?" throughout the clip":"")+": “"+s.dialog.trim()+"” "+UVLOCK2;
 }
 function rvParts(){var c=(S.rv||[])[S.rvSel||0];return c?c.parts:[]}
 var FXLIB="premium, modern and luxurious 3D visual effects only, never any text, letters or numbers. Choose what fits this product from: liquid gold or silk-like fluid ribbons, glass-like light refractions and caustics, volumetric light rays with soft bokeh, floating 3D models of the product's real ingredients or key components, macro texture reveals, soft particle bursts and shimmering dust, glowing halo or energy rings around the product, chrome and pearl reflections, frozen splash and droplets, translucent holographic glass shapes, gentle mist. Palette: champagne gold, pearl white and deep black with one accent color taken from the product. Always slow, smooth, elegant and uncluttered";
@@ -640,6 +640,7 @@ function uvMode(i,p){var o=S.uvo&&S.uvo[uvKey(i)];if(o)return o;var pl=uvPlan();
 function uvParts(){
   if(S.src==="scenes"||(!(S.rv||[]).length))return S.scenes.map(function(s){return{scene:s,say:s.dialog||"",cam:""}});
   return rvParts().map(function(p){return{scene:{place:"",action:p.visual,beats:p.beats,camera:"",dialog:p.say,fx:p.fx,chars:S.chars.map(function(x){return x.id}),prod:true},say:p.say||"",cam:p.cam||""}})}
+var UVLOCK2="VOICE LOCK: exactly the same single voice as in every other clip of this video, identical timbre, pitch, pace and energy.";
 var UVLOCK="VOICE LOCK: the same single narrator voice as in every other clip of this video, identical timbre, pitch, pace and energy, whether heard on camera or off-screen.";
 function uvBuild(){
   var P=uvParts(),pl=uvPlan();
@@ -1002,6 +1003,7 @@ $("fxTog").addEventListener("click",function(){S.fx=S.fx==="1"?"0":"1";save();pm
 var FIRST=false;try{FIRST=!localStorage.getItem(KEY)}catch(e){}
 load();
 if(FIRST&&!S.pm)S.pm="d";
+if(S.pm==="u")S.pm="d";
 setTimeout(function(){ttSet(S.tt||"1",1)},0);
 if(!S.voice){S.voice="female, late 20s, warm, medium pace";S.vg="f"}
 $("style").value=S.style;$("vtype").value=S.vt||"review";$("product").value=S.product;$("ratio").value=S.ratio;$("dur").value=S.dur||"10";$("look").value=S.look||"";$("voice").value=S.voice||"";pimgShow();applyLocks();pmSync();
