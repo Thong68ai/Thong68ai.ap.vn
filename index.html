@@ -204,6 +204,8 @@ body.img #hub{display:none}
 .aglink{display:flex;gap:8px;align-items:center}.aglink input{flex:1;min-width:0;font-size:14px}
 .agrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:14px}.agrow:last-child{border-bottom:0}
 
+#dlPage{display:none}body.dl #dlPage{display:block}#dlPage .pg{max-width:760px;margin:0 auto;padding:14px 14px 96px}body.dl #hub{display:none}
+.dlsug{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.dlsug .chip{font-size:13px}
 #fmPage{display:none}body.fm #fmPage{display:block}#fmPage .pg{max-width:760px;margin:0 auto;padding:14px 14px 96px}body.fm #hub{display:none}
 .fmch{background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:8px;margin-bottom:8px;display:grid;gap:6px}
 .fmch .r1{display:flex;gap:6px;align-items:center}.fmch .r1 input{min-width:0}.fmch .r1 input:first-child{max-width:130px}
@@ -278,6 +280,39 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <p class="s">Chia sẻ link của bạn. Khi người đăng ký qua link nạp tiền thành công, bạn nhận điểm thưởng để tạo prompt và ảnh. Điểm thưởng không rút thành tiền.</p>
 <div id="agBody"><p class="s">Đang tải…</p></div>
 </section></div></div>
+<div id="dlPage"><div class="pg"><section>
+<h2><i class="ic">🪷</i>Video đạo lý</h2>
+<p class="s">Viết kịch bản video 20 đến 60 giây chia sẻ đạo lý, cách sống, kiến thức, bài học cuộc sống, giàu nghèo. Có lời đọc từng cảnh, prompt hình từng cảnh, caption và hashtag.</p>
+<label>Chủ đề muốn chia sẻ <span class="s" style="margin:0">(để trống thì AI tự chọn)</span></label>
+<textarea id="dlTopic" rows="3" placeholder="VD: Người giàu mua tài sản, người nghèo mua thứ mình thích"></textarea>
+<div class="row" style="justify-content:flex-start;gap:8px"><button class="g" id="dlRand">🎲 Gợi ý ý tưởng</button><span class="s" style="margin:0">hoặc chọn nhóm chủ đề:</span></div>
+<div class="dlsug" id="dlGroups"></div>
+<div class="dlsug" id="dlIdeas"></div>
+<div class="two">
+<div><label>Kiểu kể</label><select id="dlFmt"></select></div>
+<div><label>Thời lượng</label><select id="dlDur"></select></div>
+</div>
+<div class="two">
+<div><label>App tạo video</label><select id="dlApp"></select></div>
+<div><label>Phong cách hình</label><select id="dlStyle"></select></div>
+</div>
+<div class="two">
+<div><label>Khung hình</label><select id="dlRatio"><option value="9:16">Dọc 9:16</option><option value="16:9">Ngang 16:9</option></select></div>
+<div><label>Lời đọc</label><select id="dlMode"><option value="ext">Hình không lời, tôi tự lồng giọng (đồng nhất nhất)</option><option value="in">Lời đọc ngay trong video</option></select></div>
+</div>
+<div id="dlVoiceBox" style="display:none">
+<label>Giọng đọc</label>
+<div class="chips" id="dlVg"><span class="chip" data-v="m">Giọng nam</span><span class="chip" data-v="f">Giọng nữ</span></div>
+<div class="chips" id="dlAc"><span class="chip" data-a="b">Miền Bắc</span><span class="chip" data-a="t">Miền Trung</span><span class="chip" data-a="n">Miền Nam</span></div>
+</div>
+<label>Hình ảnh chủ đạo <span class="s" style="margin:0">(tuỳ chọn, giữ giống nhau ở mọi cảnh)</span></label>
+<input id="dlHero" placeholder="VD: một người đàn ông 40 tuổi mặc áo sơ mi trắng, dáng gầy, dáng vẻ điềm tĩnh">
+<p class="s" id="dlInfo" style="margin:6px 0 0"></p>
+<div class="row" style="justify-content:flex-start;margin-top:12px"><button id="dlGo">🪷 Viết kịch bản</button><span class="s" id="dlMsg" style="margin:0"></span></div>
+<p class="s" id="dlCost" style="margin:6px 0 0"></p>
+<div id="dlOut"></div>
+</section></div></div>
+
 <div id="fmPage"><div class="pg"><section>
 <h2><i class="ic">🎭</i>Làm phim ngắn hài</h2>
 <p class="s">Viết kịch bản hài tình huống và prompt từng cảnh cho Veo 3, Flow, Kling. Nhân vật và lời thoại được ghi lại giống nhau trong mọi prompt để không lệch khi bạn chép sang app khác.</p>
@@ -1502,6 +1537,7 @@ async function gPick(i){
 var HUB=[
  {icon:"🎬",title:"Tạo prompt video",tag:"Bán hàng đa ngành",sub:"Phim ngắn, review sản phẩm",desc:"Viết content review và prompt cho Veo, Kling, Seedance, giữ nhân vật và sản phẩm nhất quán.",status:"open",go:"prompt",btn:"Bắt đầu",color:"#6d4aff"},
  {icon:"🎭",title:"Làm phim ngắn",tag:"Hài tình huống bá đạo",sub:"Nhiều nhân vật, thoại khớp từng cảnh",desc:"Viết kịch bản hài và prompt từng cảnh cho Veo 3, Flow, Kling, giữ nhân vật và lời thoại khớp nhau.",status:"open",go:"phim",btn:"Bắt đầu",color:"#e11d48"},
+ {icon:"🪷",title:"Video đạo lý",tag:"Bài học cuộc sống",sub:"Video 20 đến 60 giây chia sẻ đạo lý",desc:"Kịch bản, lời đọc, prompt hình, caption và hashtag cho video về cách sống, kiến thức, giàu nghèo.",status:"open",go:"daoly",btn:"Bắt đầu",color:"#0d9488"},
  {icon:"🖼️",title:"Tạo ảnh quảng cáo",desc:"Tạo ảnh review, studio bán hàng, nghệ thuật, điện ảnh từ ảnh sản phẩm của bạn.",status:"open",go:"anh",btn:"Bắt đầu",color:"#10a37f"},
  {icon:"🤝",title:"Đại lý giới thiệu",desc:"Chia sẻ link cho bạn bè, nhận điểm thưởng khi họ nạp tiền thành công.",status:"open",go:"daily",btn:"Nhận link của tôi",color:"#f59e0b"},
  {icon:"✂️",title:"Edit video",desc:"Ghép, cắt, thêm phụ đề cho video.",status:"soon",color:"#2f7bff"}
@@ -1517,12 +1553,12 @@ var HUB=[
     location.hash="#/"+(x.go||"")});
   g("hmBtn").onclick=function(){location.hash="#/"};
   function route(){
-    var p=location.hash.replace(/^#\/?/,"").split("?")[0],tool=p==="prompt",img=p==="anh",ag=p==="daily",fm=p==="phim";
-    document.body.classList.toggle("fm",fm);if(fm&&window.fmInit)window.fmInit();
+    var p=location.hash.replace(/^#\/?/,"").split("?")[0],tool=p==="prompt",img=p==="anh",ag=p==="daily",fm=p==="phim",dl=p==="daoly";
+    document.body.classList.toggle("fm",fm);if(fm&&window.fmInit)window.fmInit();document.body.classList.toggle("dl",dl);if(dl&&window.dlInit)window.dlInit();
     document.body.classList.toggle("tool",tool);document.body.classList.toggle("img",img);document.body.classList.toggle("ag",ag);
-    g("hmBtn").style.display=(tool||img||ag||fm)?"":"none";if(ag&&window.agLoad)window.agLoad();g("advBtn").style.display="none";
+    g("hmBtn").style.display=(tool||img||ag||fm||dl)?"":"none";if(ag&&window.agLoad)window.agLoad();g("advBtn").style.display="none";
     var h1=document.querySelector("header.top h1"),s2=document.querySelector("header.top .s2");
-    if(h1)h1.textContent=tool?TITLE:img?"Tạo ảnh quảng cáo":ag?"Đại lý giới thiệu":fm?"Làm phim ngắn hài":"Thong68ai";if(s2)s2.textContent=tool?SUB:img?"Chọn loại ảnh → tải ảnh sản phẩm → tạo ảnh":ag?"Chia sẻ link, nhận điểm thưởng":fm?"Ý tưởng → kịch bản → prompt từng cảnh":"Chọn công cụ bạn muốn dùng";
+    if(h1)h1.textContent=tool?TITLE:img?"Tạo ảnh quảng cáo":ag?"Đại lý giới thiệu":fm?"Làm phim ngắn hài":dl?"Video đạo lý":"Thong68ai";if(s2)s2.textContent=tool?SUB:img?"Chọn loại ảnh → tải ảnh sản phẩm → tạo ảnh":ag?"Chia sẻ link, nhận điểm thưởng":fm?"Ý tưởng → kịch bản → prompt từng cảnh":dl?"Chủ đề → lời đọc → prompt hình từng cảnh":"Chọn công cụ bạn muốn dùng";
     window.scrollTo(0,0)}
   window.addEventListener("hashchange",route);route();
 })();
@@ -1659,6 +1695,119 @@ var HUB=[
   var ready=false;
   window.fmInit=function(){if(!ready){ready=true;setup();g("fmCost").textContent="Viết kịch bản tốn 1 điểm (tự hoàn lại nếu lỗi). Đọc ngoại hình từ ảnh nhân vật (nút 📷) không tốn điểm."}};
   if(document.body.classList.contains("fm"))window.fmInit();
+})();
+</script>
+
+<script>
+/* Video đạo lý: kịch bản + lời đọc bằng AI (1 lần gọi), prompt hình từng cảnh ghép sẵn bằng mã */
+(function(){
+  function g(i){return document.getElementById(i)}
+  var FMT={
+    story:["Câu chuyện ngụ ngôn ngắn","A very short parable or everyday story with one small character facing a choice; the lesson appears only in the last shot."],
+    rich:["Giàu và nghèo: hai cách nghĩ","Contrast two mindsets (never two classes of people): the same situation handled two different ways, showing how habits and thinking shape money and life. Respectful, never mocking poor people."],
+    three:["3 điều nên biết","A list of exactly three short, concrete, memorable points, each with a visual metaphor, ending with one sentence that ties them together."],
+    mistake:["Bài học từ một sai lầm","Start with a relatable mistake many people make, show the cost, then the simple shift that fixes it."],
+    quote:["Câu nói hay và giải nghĩa","One short universal saying (do not attribute it to any real person), then explain it with one concrete image from daily life."],
+    ask:["Câu hỏi để suy ngẫm","Open with a sharp reflective question, answer it step by step with images, end by handing the question back to the viewer."],
+    flip:["Đảo ngược góc nhìn","Present a common belief, then flip it with a fresh angle that makes the viewer rethink."]
+  };
+  var APP={veo:{n:"Veo 3 hoặc Flow (8 giây mỗi cảnh)",sec:8},kling:{n:"Kling (5 giây mỗi cảnh)",sec:5},other:{n:"App khác (5 giây mỗi cảnh)",sec:5}};
+  var DUR=[20,30,45,60];
+  var STY={
+    real:["Điện ảnh chân thực","Cinematic realistic look, shallow depth of field, soft natural light, warm film color grade, emotional atmosphere."],
+    cute3d:["Hoạt hình 3D dễ thương","Charming stylized 3D animation look, soft rounded characters, warm colors, gentle lighting, original character design."],
+    anime:["Anime nhẹ nhàng","Soft anime illustration look, painterly backgrounds, warm sunset palette, gentle camera drift."],
+    water:["Tranh màu nước","Hand painted watercolor look, soft washes of color, visible paper texture, calm and poetic."],
+    mono:["Đen trắng hoài niệm","Black and white nostalgic film look, fine grain, high contrast, quiet and reflective."],
+    flat:["Minh họa phẳng hiện đại","Modern flat vector illustration style, clean shapes, limited warm palette, smooth motion graphics."]
+  };
+  var GRP={
+    rich:["💰 Giàu nghèo",["Người giàu mua tài sản, người nghèo mua thứ mình thích","Cùng một mức lương, vì sao có người dư dả, có người luôn thiếu","Người giàu mua thời gian, người nghèo bán thời gian","Nghèo không đáng sợ, đáng sợ là nghèo cách nghĩ","Tiền chỉ là công cụ, đừng để nó thành mục đích sống","Thói quen nhỏ về tiền quyết định 10 năm sau"]],
+    live:["🌿 Cách sống",["Sống tử tế không bao giờ thiệt","Đừng so sánh mình với người khác, hãy so với chính mình hôm qua","Người biết im lặng đúng lúc","Cho đi mà không mong nhận lại","Buông bỏ những điều không thể thay đổi","Lời nói không mất tiền mua, nhưng chọn lời mà nói"]],
+    know:["🧠 Kiến thức, tư duy",["Sức mạnh của việc tiến bộ 1% mỗi ngày","Quy tắc 2 phút để bỏ trì hoãn","Vùng thoải mái là cái bẫy ngọt ngào","Đọc 10 trang sách mỗi ngày, một năm sau bạn thay đổi thế nào","Người thông minh dám nói tôi chưa biết","Kỷ luật quan trọng hơn động lực"]],
+    life:["❤️ Bài học cuộc sống",["Cha mẹ già đi từng ngày, bạn đã ngồi ăn cơm cùng họ chưa","Đừng đợi có tiền mới biết hiếu thảo","Bạn bè thật sự là người thế nào","Thời gian là thứ duy nhất không mua lại được","Thất bại chỉ là học phí","Người trẻ đừng sợ bắt đầu lại"]]
+  };
+  function D(){var d=S.dl=S.dl||{};d.fmt=FMT[d.fmt]?d.fmt:"story";d.dur=DUR.indexOf(+d.dur)>=0?+d.dur:30;d.app=APP[d.app]?d.app:"veo";d.style=STY[d.style]?d.style:"real";d.ratio=d.ratio||"9:16";d.mode=d.mode==="in"?"in":"ext";d.vg=d.vg==="f"?"f":"m";d.acc=d.acc||"b";d.topic=d.topic||"";d.hero=d.hero||"";return d}
+  function nScenes(d){return Math.max(2,Math.min(12,Math.round(d.dur/APP[d.app].sec)))}
+  function maxWords(d){return Math.floor(APP[d.app].sec*2.4)}
+  function dot(s){s=String(s||"").trim();return s&&!/[.!?]$/.test(s)?s+".":s}
+  var VOICE={m:"male, around 40, deep warm calm storytelling voice, slow pace",f:"female, around 30, soft warm calm storytelling voice, slow pace"};
+  var ACC={b:"northern Vietnamese (Hanoi) accent",t:"central Vietnamese accent",n:"southern Vietnamese (Saigon) accent"};
+  function build(i){
+    var d=D(),sc=d.script.scenes[i],N=d.script.scenes.length,a=APP[d.app],ratio=d.ratio==="9:16"?"Vertical 9:16":"Horizontal 16:9";
+    var aud=d.mode==="in"&&sc.vo?'Narrator voice-over in Vietnamese, '+VOICE[d.vg]+', '+ACC[d.acc]+', saying: "'+sc.vo.trim()+'" The narrator is off-screen, nobody on screen speaks and no lips move. VOICE LOCK: exactly the same narrator voice as in every other clip of this video, identical timbre, pitch, pace and energy.':"No speech and no voice-over. Soft emotional instrumental music and natural ambient sound only.";
+    return ratio+" video, "+a.sec+" seconds, scene "+(i+1)+" of "+N+" of a short Vietnamese life-lesson video. Style: "+STY[d.style][1]+"\n"+
+      "Visual: "+dot(sc.visual)+"\n"+(d.hero?"Main character, keep identical in every scene: "+dot(d.hero)+"\n":"")+
+      "Camera: "+dot(sc.camera)+"\nMood: "+dot(sc.mood)+"\nAudio: "+aud+
+      "\nNo subtitles, no captions, no text, logos or watermarks on screen."}
+  function cpy(t,btn){try{navigator.clipboard.writeText(t)}catch(e){var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();document.execCommand("copy");x.remove()}
+    if(btn){var o=btn.textContent;btn.textContent="Đã chép ✓";setTimeout(function(){btn.textContent=o},1600)}}
+  function info(){var d=D(),n=nScenes(d);g("dlInfo").textContent=n+" cảnh, mỗi cảnh "+APP[d.app].sec+" giây, tổng khoảng "+(n*APP[d.app].sec)+" giây. Lời đọc mỗi cảnh tối đa khoảng "+maxWords(d)+" từ để kịp đọc."}
+  function sync(){var d=D();g("dlVoiceBox").style.display=d.mode==="in"?"":"none";
+    document.querySelectorAll("#dlVg .chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-v")===d.vg)});
+    document.querySelectorAll("#dlAc .chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-a")===d.acc)})}
+  function allIdeas(){var a=[];Object.keys(GRP).forEach(function(k){a=a.concat(GRP[k][1])});return a}
+  function showIdeas(k){g("dlIdeas").innerHTML=GRP[k][1].map(function(t,i){return '<span class="chip" data-idea="'+esc(t)+'">'+esc(t)+'</span>'}).join("")}
+  function out(){
+    var d=D(),o=g("dlOut");if(!d.script||!d.script.scenes||!d.script.scenes.length){o.innerHTML="";return}
+    var s=d.script,mw=maxWords(d);
+    var h='<div class="agbox" style="margin-top:14px"><b>'+esc(s.title||"Kịch bản")+'</b>'+(s.key?'<p class="s" style="margin:4px 0 0">Thông điệp: '+esc(s.key)+'</p>':'')+(s.music?'<p class="s" style="margin:4px 0 0">Nhạc nền gợi ý: '+esc(s.music)+'</p>':'')+'</div>'+
+      '<div class="row" style="justify-content:flex-start;margin:8px 0;flex-wrap:wrap"><button id="dlCopyVo">🎙 Sao chép lời đọc</button><button class="g" id="dlCopyVoT">⏱ Lời đọc có mốc giờ</button><button class="g" id="dlCopyAll">📋 Sao chép mọi prompt hình</button></div>'+
+      '<p class="s" style="margin:0 0 6px">'+(d.mode==="ext"?'Dán lời đọc vào CapCut, ElevenLabs hoặc công cụ đọc giọng AI để có một giọng duy nhất, rồi ghép lên video. Prompt hình đã ghi không lời.':'Lời đọc đã nằm trong từng prompt. Giọng giữa các cảnh vẫn có thể lệch nhẹ, muốn đồng nhất hoàn toàn hãy chọn "Hình không lời".')+' Sửa lời đọc bên dưới, prompt tự cập nhật.</p>'+
+      '<div class="agbox"><b>Caption đăng bài</b><p class="s" style="margin:4px 0;white-space:pre-wrap;color:var(--tx)" id="dlCapTxt">'+esc(capText())+'</p><button class="g" id="dlCopyCap">Sao chép caption và hashtag</button></div>';
+    s.scenes.forEach(function(x,i){var n=wc(x.vo||""),over=n>mw;
+      h+='<div class="fmsc"><div class="hd"><b>Cảnh '+(i+1)+' · '+APP[d.app].sec+'s'+(i===0?' · Hook':(i===s.scenes.length-1?' · Chốt':''))+'</b><button class="g" data-dcp="'+i+'">Sao chép prompt</button></div>'+
+        '<input data-dvo="'+i+'" placeholder="Lời đọc tiếng Việt" value="'+esc(x.vo||"")+'" style="width:100%">'+
+        '<div class="s" data-dwc="'+i+'" style="margin:2px 0 4px;color:'+(over?"#dc2626":"var(--mut)")+'">'+n+' từ'+(over?' (hơi dài, nên rút còn '+mw+' từ để kịp đọc trong '+APP[d.app].sec+' giây)':'')+'</div>'+
+        '<pre class="'+(OPEN["dl"+i]?'':'cl')+'" data-pk="dl'+i+'">'+esc(build(i))+'</pre><button class="tg" data-tg="dl'+i+'">'+(OPEN["dl"+i]?'▲ Thu gọn':'▼ Xem đầy đủ')+'</button></div>'});
+    o.innerHTML=h}
+  function capText(){var s=D().script;return (s.caption||"")+"\n\n"+(s.tags||[]).map(function(t){return "#"+String(t).replace(/^#/,"").replace(/\s+/g,"")}).join(" ")}
+  function refresh(i){var pre=document.querySelector('[data-pk="dl'+i+'"]');if(pre)pre.textContent=build(i);var d=D(),n=wc(d.script.scenes[i].vo||""),mw=maxWords(d),w=document.querySelector('[data-dwc="'+i+'"]');if(w){w.style.color=n>mw?"#dc2626":"var(--mut)";w.textContent=n+" từ"+(n>mw?" (hơi dài, nên rút còn "+mw+" từ để kịp đọc trong "+APP[d.app].sec+" giây)":"")}}
+  function voText(timed){var d=D(),sec=APP[d.app].sec;return d.script.scenes.map(function(s,i){var t=(s.vo||"").trim();return timed?(Math.floor(i*sec/60)+":"+("0"+(i*sec%60)).slice(-2)+"  "+t):t}).join(timed?"\n":"\n\n")}
+  function setup(){
+    var d=D();
+    g("dlFmt").innerHTML=Object.keys(FMT).map(function(k){return '<option value="'+k+'">'+FMT[k][0]+'</option>'}).join("");
+    g("dlDur").innerHTML=DUR.map(function(n){return '<option value="'+n+'">'+n+' giây</option>'}).join("");
+    g("dlApp").innerHTML=Object.keys(APP).map(function(k){return '<option value="'+k+'">'+APP[k].n+'</option>'}).join("");
+    g("dlStyle").innerHTML=Object.keys(STY).map(function(k){return '<option value="'+k+'">'+STY[k][0]+'</option>'}).join("");
+    g("dlGroups").innerHTML=Object.keys(GRP).map(function(k){return '<span class="chip" data-grp="'+k+'">'+GRP[k][0]+'</span>'}).join("");
+    g("dlFmt").value=d.fmt;g("dlDur").value=String(d.dur);g("dlApp").value=d.app;g("dlStyle").value=d.style;g("dlRatio").value=d.ratio;g("dlMode").value=d.mode;g("dlTopic").value=d.topic;g("dlHero").value=d.hero;
+    ["dlFmt","dlDur","dlApp","dlStyle","dlRatio","dlMode"].forEach(function(id){g(id).addEventListener("change",function(){var d=D();d.fmt=g("dlFmt").value;d.dur=+g("dlDur").value;d.app=g("dlApp").value;d.style=g("dlStyle").value;d.ratio=g("dlRatio").value;d.mode=g("dlMode").value;save();info();sync();if(d.script)out()})});
+    g("dlTopic").addEventListener("input",function(){D().topic=g("dlTopic").value;save()});
+    g("dlHero").addEventListener("input",function(){D().hero=g("dlHero").value;save();if(D().script)document.querySelectorAll("#dlOut [data-pk]").forEach(function(p){refresh(+p.getAttribute("data-pk").slice(2))})});
+    g("dlRand").onclick=function(){var a=allIdeas();var t=a[Math.floor(Math.random()*a.length)];g("dlTopic").value=t;D().topic=t;save()};
+    g("dlGroups").addEventListener("click",function(e){var c=e.target.closest("[data-grp]");if(!c)return;document.querySelectorAll("#dlGroups .chip").forEach(function(x){x.classList.toggle("on",x===c)});showIdeas(c.getAttribute("data-grp"))});
+    g("dlIdeas").addEventListener("click",function(e){var c=e.target.closest("[data-idea]");if(!c)return;var t=c.getAttribute("data-idea");g("dlTopic").value=t;D().topic=t;save()});
+    g("dlVg").addEventListener("click",function(e){var c=e.target.closest("[data-v]");if(!c)return;D().vg=c.getAttribute("data-v");save();sync();if(D().script)out()});
+    g("dlAc").addEventListener("click",function(e){var c=e.target.closest("[data-a]");if(!c)return;D().acc=c.getAttribute("data-a");save();sync();if(D().script)out()});
+    g("dlOut").addEventListener("click",function(e){var d=D(),c=e.target.closest("[data-dcp]");if(c){cpy(build(+c.getAttribute("data-dcp")),c);return}
+      var id=e.target.id;
+      if(id==="dlCopyVo")cpy(voText(false),e.target);else if(id==="dlCopyVoT")cpy(voText(true),e.target);else if(id==="dlCopyCap")cpy(capText(),e.target);
+      else if(id==="dlCopyAll")cpy(d.script.scenes.map(function(s,i){return "=== CẢNH "+(i+1)+" ===\n"+build(i)}).join("\n\n"),e.target)});
+    g("dlOut").addEventListener("input",function(e){var i=e.target.getAttribute("data-dvo");if(i!==null){D().script.scenes[+i].vo=e.target.value;save();refresh(+i)}});
+    g("dlGo").onclick=gen;info();sync();out()}
+  async function gen(){
+    var d=D(),a=APP[d.app],msg=g("dlMsg"),btn=g("dlGo"),n=nScenes(d),mw=maxWords(d);
+    if(!window.SMP){msg.textContent="Chưa kết nối AI, tải lại trang.";return}
+    d.topic=g("dlTopic").value.trim();
+    var p="You are a scriptwriter for short vertical videos that share life lessons, wisdom, knowledge and money mindset in Vietnamese (TikTok, Reels, Shorts). Write one video of exactly "+n+" scenes, each scene "+a.sec+" seconds, about "+(n*a.sec)+" seconds in total.\n\n"+
+      "FORMAT: "+FMT[d.fmt][1]+"\n\n"+
+      "CRAFT RULES:\n- Scene 1 is the hook: it must stop the scroll within 3 seconds with a bold claim, a sharp question or a surprising contrast. Never start with a greeting or the words 'Xin chào'.\n- One single idea for the whole video. Every scene serves it.\n- Use concrete images and small stories, not abstract preaching. Show, do not lecture.\n- The last scene lands one clear, quotable takeaway sentence, warm and calm, then stops. Do not add calls like 'like and subscribe'.\n- Tone: warm, sincere, respectful, like a wise older friend. Never judge, shame or mock anyone, especially poor people. Talk about habits and mindset, not blame.\n- Vietnamese voice-over: natural spoken Vietnamese, short sentences, each scene's voice-over at most "+mw+" words (count by spaces).\n- Do not invent statistics, studies or quotes, and never attribute a saying to a real named person. Only use simple facts you are certain are true.\n- Avoid worn-out clichés and do not repeat the same opening patterns used in typical motivational videos.\n\n"+
+      "VISUAL RULES: each scene's visual is written in English as one clear cinematic shot (about 30 to 45 words): setting, subject, action, light. Use metaphor-rich concrete imagery. Prefer hands, objects, environments, silhouettes and people seen from behind or from the side, because AI video generators keep these consistent. No text, signs or writing visible in any shot. No scene should need a character to speak on camera. "+(d.hero?"Main character that may appear in several scenes: "+d.hero+"\n":"")+"Overall visual style: "+STY[d.style][0]+".\n\n"+
+      "TOPIC: "+(d.topic||"none given, choose a fresh meaningful topic about life lessons, money mindset or personal growth")+"\n\n"+
+      "Return ONLY a JSON object with keys: title (Vietnamese, short), key (Vietnamese, the one-sentence takeaway), music (English, 6 to 12 words describing the background music mood), caption (Vietnamese, a social media caption of at most 140 characters that makes people want to reflect or comment), tags (array of 6 Vietnamese or English hashtags without the # sign), scenes (array of exactly "+n+" objects with keys vo (Vietnamese voice-over, at most "+mw+" words), visual (English), camera (English, e.g. slow push in, handheld, wide static), mood (English, 3 to 6 words)).";
+    btn.disabled=true;msg.textContent="Đang viết kịch bản…";
+    try{
+      var r=await window.SMP.json(p,{cache:false});
+      if(!r||!Array.isArray(r.scenes)||!r.scenes.length)throw {code:"bad"};
+      d.script={title:String(r.title||"Video đạo lý"),key:String(r.key||""),music:String(r.music||""),caption:String(r.caption||""),tags:Array.isArray(r.tags)?r.tags.map(String).slice(0,10):[],
+        scenes:r.scenes.slice(0,n).map(function(s){return{vo:String(s.vo||""),visual:String(s.visual||""),camera:String(s.camera||"slow push in"),mood:String(s.mood||"calm, reflective")}})};
+      save();out();msg.textContent="Xong. Kiểm tra lời đọc rồi sao chép prompt."
+    }catch(e){msg.textContent=ERRVI((e&&e.code)||(e&&e.name)||"lỗi")}
+    btn.disabled=false}
+  var ready=false;
+  window.dlInit=function(){if(!ready){ready=true;setup();g("dlCost").textContent="Viết kịch bản tốn 1 điểm (tự hoàn lại nếu lỗi)."}};
+  if(document.body.classList.contains("dl"))window.dlInit();
 })();
 </script>
 </body>
