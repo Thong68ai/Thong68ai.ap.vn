@@ -241,7 +241,7 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 </style>
 </head>
 <body>
-<header class="top"><div><h1>Bộ tạo prompt video</h1><div class="s2">Nhập sản phẩm → chọn content → sao chép prompt</div></div><div class="hbtn"><button class="g" id="hpBtn" aria-label="Trợ giúp">❓<span class="hl"> Trợ giúp</span></button><button class="g" id="ptBtn" style="display:none"></button><button class="g" id="hmBtn" aria-label="Trang chủ" style="display:none">🏠<span class="hl"> Trang chủ</span></button><button class="g" id="hintBtn" aria-label="Gợi ý">💡</button><button class="g" id="advBtn">⚙ Nâng cao</button></div></header>
+<header class="top"><div><h1>Bộ tạo prompt video</h1><div class="s2">Nhập sản phẩm → chọn content → sao chép prompt</div></div><div class="hbtn"><button class="g" id="hpBtn" aria-label="Trợ giúp">❓<span class="hl"> Trợ giúp</span></button><button class="g" id="ptBtn" style="display:none"></button><button class="g" id="hmBtn" aria-label="Trang chủ" style="display:none">🏠<span class="hl"> Trang chủ</span></button><button class="g" id="hintBtn" aria-label="Gợi ý">💡</button><button class="g" id="advBtn" style="display:none">⚙ Nâng cao</button></div></header>
 <div id="hub"><div class="hh">Công cụ sáng tạo</div><p class="hs">Chọn công cụ bạn muốn dùng. Điểm của bạn dùng chung cho mọi công cụ.</p><div class="hgrid" id="hubGrid"></div></div>
 <div id="imgPage"><div class="pg"><p class="s" id="imgOff" style="display:none">Tính năng tạo ảnh chưa được bật trên máy chủ (thiếu khoá OpenAI).</p><section id="imgSec" data-k="img" style="display:none">
 <h2><i class="ic">🖼️</i>Tạo ảnh quảng cáo</h2>
@@ -1093,7 +1093,7 @@ function openSec(k){var sec=document.querySelector('section[data-k="'+k+'"]');if
     h.addEventListener("click",function(){var v=!sec.classList.contains("shut");sec.classList.toggle("shut",v);S.shut[k]=v?1:0;save()});
     if(hd!==h)hd.addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.id!=="copyAll")openSec(k)},true);
   });
-  function advSync(){document.body.classList.toggle("lite",!S.adv);var b=$("advBtn");b.classList.toggle("on",!!S.adv);b.textContent=S.adv?"⚙ Nâng cao: Bật":"⚙ Nâng cao"}
+  function advSync(){S.adv=true;document.body.classList.remove("lite");var b=$("advBtn");b.classList.toggle("on",!!S.adv);b.textContent=S.adv?"⚙ Nâng cao: Bật":"⚙ Nâng cao"}
   $("advBtn").onclick=function(){S.adv=!S.adv;save();advSync();toast(S.adv?"Đã hiện các tuỳ chọn nâng cao.":"Đã ẩn các tuỳ chọn nâng cao.")};
   advSync();
   function hintSync(){var on=S.hints===1;document.body.classList.toggle("nohint",!on);var b=$("hintBtn");if(b){b.classList.toggle("on",on);b.textContent=on?"💡 Gợi ý: Bật":"💡"}}
@@ -1484,7 +1484,7 @@ var HUB=[
     var p=location.hash.replace(/^#\/?/,"").split("?")[0],tool=p==="prompt",img=p==="anh",ag=p==="daily",fm=p==="phim";
     document.body.classList.toggle("fm",fm);if(fm&&window.fmInit)window.fmInit();
     document.body.classList.toggle("tool",tool);document.body.classList.toggle("img",img);document.body.classList.toggle("ag",ag);
-    g("hmBtn").style.display=(tool||img||ag||fm)?"":"none";if(ag&&window.agLoad)window.agLoad();g("advBtn").style.display=tool?"":"none";
+    g("hmBtn").style.display=(tool||img||ag||fm)?"":"none";if(ag&&window.agLoad)window.agLoad();g("advBtn").style.display="none";
     var h1=document.querySelector("header.top h1"),s2=document.querySelector("header.top .s2");
     if(h1)h1.textContent=tool?TITLE:img?"Tạo ảnh quảng cáo":ag?"Đại lý giới thiệu":fm?"Làm phim ngắn hài":"Thong68ai";if(s2)s2.textContent=tool?SUB:img?"Chọn loại ảnh → tải ảnh sản phẩm → tạo ảnh":ag?"Chia sẻ link, nhận điểm thưởng":fm?"Ý tưởng → kịch bản → prompt từng cảnh":"Chọn công cụ bạn muốn dùng";
     window.scrollTo(0,0)}
