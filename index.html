@@ -307,7 +307,7 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <label>Mô tả sản phẩm bằng chữ (tên, công dụng, thành phần…)</label>
 <textarea id="product" placeholder="VD: nước hoa Palace 50ml, hương hoa cỏ gỗ, tầng hương cam, lan, đàn hương"></textarea>
 <div class="row" id="ocrBox" style="display:none;margin-top:6px;justify-content:flex-start"><label class="chip" style="margin:0">📷 Đọc chữ từ ảnh mô tả<input type="file" accept="image/*" id="ocrFile" style="display:none"></label><span class="s" id="ocrMsg" style="margin:0"></span></div>
-<div class="row" style="justify-content:flex-start;margin-top:8px"><button class="g" id="newProd">🆕 Làm sản phẩm mới</button><span class="s" id="npMsg" style="margin:0"></span></div>
+<div class="row" style="justify-content:flex-start;margin-top:8px"><button class="g" id="newProd">🆕 Làm sản phẩm mới</button><button class="g" id="sampleBtn">✨ Dùng thử sản phẩm mẫu</button><span class="s" id="npMsg" style="margin:0"></span></div>
 </section>
 
 <section data-k="prod2" data-tt="2">
@@ -479,9 +479,11 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <div id="acBox" class="ovl" style="display:none"><div class="box">
 <div class="row" style="flex-wrap:nowrap"><div class="ttl" id="acMail" style="word-break:break-all"></div><button class="d" id="acClose">Đóng</button></div>
 <p class="s" id="acInfo" style="margin:0 0 8px"></p>
-<div class="chips" id="acTabs"><span class="chip on" data-tab="buy">Mua điểm</span><span class="chip" data-tab="adm" id="acAdmTab" style="display:none">Quản trị</span></div>
+<div class="chips" id="acTabs"><span class="chip on" data-tab="buy">Mua điểm</span><span class="chip" data-tab="his">Lịch sử</span><span class="chip" data-tab="adm" id="acAdmTab" style="display:none">Quản trị</span></div>
 <div id="acBuy" style="margin-top:12px"><div id="pkgList"></div><div id="payBox" class="pay" style="display:none"></div></div>
+<div id="acHis" style="display:none;margin-top:12px"></div>
 <div id="acAdm" style="display:none;margin-top:12px">
+<div id="adStats" class="item" style="margin-bottom:12px"><p class="s">Đang tải thống kê…</p></div>
 <label>Tìm tài khoản (gõ một phần email)</label><input id="adQ">
 <div id="adList" style="margin-top:8px"></div>
 <label>Email cần cộng hoặc trừ điểm</label><input id="adEmail" inputmode="email">
@@ -1079,6 +1081,12 @@ function updateSums(){
 
 document.addEventListener("click",function(e){var g=e.target.closest("[data-lpgo]");if(!g)return;var a=$("authBox");if(g.getAttribute("data-lpgo")==="lp"){var t=$("lp");a.scrollTo({top:t.offsetTop-10,behavior:"smooth"})}else{a.scrollTo({top:0,behavior:"smooth"});setTimeout(function(){try{$("auEmail").focus()}catch(x){}},400)}});
 (function(){var a=document.getElementById("authBox");if(a)a.addEventListener("scroll",function(){a.classList.toggle("sc",a.scrollTop>90)},{passive:true})})();
+
+var SAMPLES=[
+"Serum vitamin C 30ml dưỡng sáng da, mờ thâm. Chai thủy tinh nâu, nắp bóp giọt. Thành phần vitamin C 15%, B5, chiết xuất cam. Dùng sáng và tối sau khi rửa mặt. Phù hợp da xỉn màu, da mụn thâm.",
+"Bình giữ nhiệt inox 750ml giữ nóng 12 giờ, giữ lạnh 24 giờ. Thân inox 304, nắp kín chống tràn, tay cầm gọn, có cốc uống nước. Phù hợp dân văn phòng, đi làm, đi phượt, để trên xe hơi.",
+"Nồi chiên không dầu 6 lít, màn hình cảm ứng, 8 chế độ nấu. Chiên giòn ít dầu, làm gà, khoai, bánh. Giỏ chống dính dễ rửa, hẹn giờ tự tắt. Phù hợp gia đình 3-5 người, bếp nhỏ."];
+document.addEventListener("click",function(e){var b=e.target.closest("#sampleBtn");if(!b)return;S.smp=((S.smp||0)+1)%SAMPLES.length;var t=$("product");t.value=SAMPLES[S.smp];t.dispatchEvent(new Event("input",{bubbles:true}));S.product=t.value;save();toast("Đã điền sản phẩm mẫu. Bấm Viết content để thử.");var r=$("rvBtn");if(r&&r.scrollIntoView)r.scrollIntoView({behavior:"smooth",block:"center"})});
 function ttSet(n,noScroll){n=String(n);if(n!=="1"&&n!=="2"&&n!=="3")n="1";S.tt=n;document.body.setAttribute("data-tt",n);document.querySelectorAll("#ttBar button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tt")===n)});if(n==="3"){try{renderOut()}catch(e){}}try{save()}catch(e){}if(!noScroll)window.scrollTo(0,0)}
 window.ttSet=ttSet;
 document.addEventListener("click",function(e){var b=e.target.closest("#ttBar button");if(b){ttSet(b.getAttribute("data-tt"));return}var g=e.target.closest("[data-gotab]");if(g)ttSet(g.getAttribute("data-gotab"))});
@@ -1326,8 +1334,8 @@ async function gPick(i){
   window.vbtOpenBuy=openAcc;
   function tab(k){
     document.querySelectorAll("#acTabs .chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-tab")===k)});
-    show("acBuy",k==="buy");show("acAdm",k==="adm");
-    if(k==="adm")adSearch()}
+    show("acBuy",k==="buy");show("acAdm",k==="adm");show("acHis",k==="his");
+    if(k==="adm"){adSearch();adStats()}if(k==="his")hisLoad()}
   $("ptBtn").onclick=openAcc;
   $("acClose").onclick=function(){show("acBox",false)};
   $("acBox").addEventListener("click",function(e){if(e.target===$("acBox"))show("acBox",false)});
@@ -1365,6 +1373,34 @@ async function gPick(i){
       }catch(e){}
     },4000)}
 
+
+  var RS={claude:"Viết content / kịch bản",free_trial:"Điểm tặng khi đăng ký",purchase:"Nạp điểm",ref_bonus:"Thưởng giới thiệu",ref_welcome:"Thưởng đăng ký qua giới thiệu",admin:"Quản trị viên điều chỉnh","refund claude":"Hoàn điểm do lỗi","refund claude job":"Hoàn điểm do lỗi","refund image":"Hoàn điểm tạo ảnh lỗi"};
+  function rsn(r){r=String(r||"");if(RS[r])return RS[r];if(/^image/.test(r))return"Tạo ảnh quảng cáo";if(/^refund/.test(r))return"Hoàn điểm";return r}
+  function dt(s){try{var d=new Date(s);return d.toLocaleDateString("vi-VN")+" "+d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}catch(e){return""}}
+  var OST={paid:"Đã thanh toán",pending:"Chờ thanh toán",expired:"Hết hạn",cancelled:"Đã huỷ"};
+  async function hisLoad(){
+    var b=$("acHis");b.innerHTML='<p class="s">Đang tải…</p>';
+    try{var j=await api("/api/history");
+      var o=(j.orders||[]).map(function(x){return '<div class="kv"><span><b>'+pts(x.amount)+'đ</b> · '+pts(x.points)+' điểm<br><span class="s" style="margin:0">'+esc(OST[x.status]||x.status)+' · '+dt(x.at)+'</span></span><b>'+esc(x.code)+'</b></div>'}).join("")||'<p class="s">Chưa có đơn nạp nào.</p>';
+      var l=(j.ledger||[]).map(function(x){var up=x.delta>0;return '<div class="kv"><span>'+esc(rsn(x.reason))+'<br><span class="s" style="margin:0">'+dt(x.at)+'</span></span><b style="color:'+(up?"#16a34a":"#dc2626")+'">'+(up?"+":"")+pts(x.delta)+'</b></div>'}).join("")||'<p class="s">Chưa có biến động điểm.</p>';
+      b.innerHTML='<b>Đơn nạp gần đây</b><div style="margin:6px 0 14px">'+o+'</div><b>Điểm cộng và trừ gần đây</b><div style="margin-top:6px">'+l+'</div>'
+    }catch(e){b.innerHTML='<p class="s">Không tải được lịch sử. Bạn thử lại sau.</p>'}}
+  async function adStats(){
+    var b=$("adStats");
+    try{var s=await api("/api/admin/stats"),vnd=function(n){return pts(n)+"đ"};
+      var mx=Math.max(1,Math.max.apply(null,s.series.map(function(x){return x.revenue}))),mu=Math.max(1,Math.max.apply(null,s.series.map(function(x){return x.used})));
+      var bars=function(k,m,c){return '<div style="display:flex;align-items:flex-end;gap:3px;height:56px">'+s.series.map(function(x){return '<div title="'+x.day+': '+pts(x[k])+'" style="flex:1;background:'+c+';border-radius:3px 3px 0 0;height:'+Math.max(2,Math.round(x[k]/m*56))+'px"></div>'}).join("")+'</div>'};
+      var cell=function(t,v,sub){return '<div style="background:rgba(124,92,255,.08);border-radius:12px;padding:8px 10px"><div class="s" style="margin:0">'+t+'</div><b style="font-size:17px">'+v+'</b>'+(sub?'<div class="s" style="margin:0">'+sub+'</div>':'')+'</div>'};
+      b.innerHTML='<div class="row" style="flex-wrap:nowrap"><b>📊 Thống kê</b><button class="g" id="adStRf" style="min-height:34px;padding:4px 10px">Tải lại</button></div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">'+
+      cell("Doanh thu hôm nay",vnd(s.rev.today),s.orders.today+" đơn")+cell("7 ngày",vnd(s.rev.d7),s.orders.d7+" đơn")+cell("30 ngày",vnd(s.rev.d30),s.orders.d30+" đơn")+cell("Tổng doanh thu",vnd(s.rev.all),s.orders.paid+" đơn")+
+      cell("Thành viên",pts(s.users),"+"+s.usersToday+" hôm nay, +"+s.users7+" trong 7 ngày")+cell("Đơn đang chờ",s.orders.pending,"trong 1 giờ qua")+
+      cell("Điểm đã dùng",pts(s.used.d7),"7 ngày · hôm nay "+pts(s.used.today))+cell("Điểm đã bán",pts(s.pointsSold),"khách còn giữ "+pts(s.pointsHeld))+'</div>'+
+      '<p class="s" style="margin:10px 0 2px">Doanh thu 14 ngày gần nhất</p>'+bars("revenue",mx,"#7c5cff")+'<p class="s" style="margin:10px 0 2px">Điểm dùng 14 ngày gần nhất</p>'+bars("used",mu,"#3b82f6")+
+      '<p class="s" style="margin:10px 0 2px">Khách nạp nhiều nhất</p>'+(s.top.length?s.top.map(function(t){return '<div class="kv"><span>'+esc(t.email)+'</span><b>'+vnd(t.amount)+'</b></div>'}).join(""):'<p class="s">Chưa có đơn nào.</p>')+
+      '<p class="s" style="margin:8px 0 0">Điểm hoàn lại trong 30 ngày: '+pts(s.refunded30)+'. Cập nhật lúc '+dt(s.at)+'.</p>';
+      var r=$("adStRf");if(r)r.onclick=adStats
+    }catch(e){b.innerHTML='<p class="s">Không tải được thống kê. Bạn thử lại sau.</p>'}}
   /* quản trị */
   var adT;
   async function adSearch(){

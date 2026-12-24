@@ -472,6 +472,84 @@ async function adminOnly(req, res) {
   if (!isAdmin(u)) { sendJson(res, 403, { error: 'forbidden' }); return null; }
   return u;
 }
+
+// ---------- lịch sử điểm của khách và thống kê quản trị ----------
+async function sbAll(pathq, maxPages) {
+  let out = [];
+  for (let i = 0; i < (maxPages || 10); i++) {
+    const r = await sb('GET', pathq + '&limit=1000&offset=' + (i * 1000));
+    if (!Array.isArray(r)) break;
+    out = out.concat(r);
+    if (r.length < 1000) break;
+  }
+  return out;
+}
+async function handleHistory(req, res) {
+  const u = await authUser(req);
+  if (!u) return sendJson(res, 401, { error: 'login' });
+  const [ledger, orders] = await Promise.all([
+    sb('GET', 'point_ledger?user_id=eq.' + enc(u.id) + '&select=delta,reason,created_at&order=created_at.desc&limit=60'),
+    sb('GET', 'orders?user_id=eq.' + enc(u.id) + '&select=code,amount,points,status,created_at,paid_at&order=created_at.desc&limit=30')
+  ]);
+  sendJson(res, 200, {
+    ledger: (ledger || []).map((x) => ({ delta: x.delta, reason: String(x.reason || '').startsWith('admin:') ? 'admin' : x.reason, at: x.created_at })),
+    orders: (orders || []).map((o) => ({ code: o.code, amount: o.amount, points: o.points, status: o.status, at: o.paid_at || o.created_at }))
+  });
+}
+let STATS_CACHE = null;
+const VN_OFF2 = 7 * 3600000;
+const vnDay = (t) => new Date(new Date(t).getTime() + VN_OFF2).toISOString().slice(0, 10);
+async function handleAdminStats(req, res) {
+  if (!(await adminOnly(req, res))) return;
+  if (STATS_CACHE && Date.now() - STATS_CACHE.t < 60000) return sendJson(res, 200, STATS_CACHE.d);
+  const now = Date.now(), since30 = new Date(now - 30 * 86400000).toISOString();
+  const [users, orders, ledger] = await Promise.all([
+    sbAll('app_users?select=id,email,points,created_at&order=created_at.desc'),
+    sbAll('orders?select=user_id,amount,points,status,created_at,paid_at&order=created_at.desc'),
+    sbAll('point_ledger?created_at=gte.' + enc(since30) + '&select=delta,reason,created_at&order=created_at.desc', 20)
+  ]);
+  const today = vnDay(now), d7 = vnDay(now - 6 * 86400000), d30 = vnDay(now - 29 * 86400000);
+  const days = [];
+  for (let i = 13; i >= 0; i--) days.push(vnDay(now - i * 86400000));
+  const ser = {}; days.forEach((k) => { ser[k] = { day: k, users: 0, revenue: 0, used: 0 }; });
+  const st = { users: users.length, usersToday: 0, users7: 0, users30: 0, rev: { today: 0, d7: 0, d30: 0, all: 0 }, orders: { paid: 0, pending: 0, today: 0, d7: 0, d30: 0 }, pointsSold: 0, used: { today: 0, d7: 0, d30: 0 }, refunded30: 0, pointsHeld: 0 };
+  const em = {}; users.forEach((u) => {
+    em[u.id] = u.email; st.pointsHeld += Number(u.points) || 0;
+    const k = vnDay(u.created_at);
+    if (k === today) st.usersToday++;
+    if (k >= d7) st.users7++;
+    if (k >= d30) st.users30++;
+    if (ser[k]) ser[k].users++;
+  });
+  const buyers = {};
+  orders.forEach((o) => {
+    if (o.status !== 'paid') { if (o.status === 'pending' && now - new Date(o.created_at).getTime() < 3600000) st.orders.pending++; return; }
+    const k = vnDay(o.paid_at || o.created_at), a = Number(o.amount) || 0;
+    st.orders.paid++; st.rev.all += a; st.pointsSold += Number(o.points) || 0;
+    if (k === today) { st.rev.today += a; st.orders.today++; }
+    if (k >= d7) { st.rev.d7 += a; st.orders.d7++; }
+    if (k >= d30) { st.rev.d30 += a; st.orders.d30++; }
+    if (ser[k]) ser[k].revenue += a;
+    const b = buyers[o.user_id] || (buyers[o.user_id] = { email: em[o.user_id] || '?', amount: 0, orders: 0 });
+    b.amount += a; b.orders++;
+  });
+  ledger.forEach((l) => {
+    const k = vnDay(l.created_at), d = Number(l.delta) || 0, r = String(l.reason || '');
+    if (d < 0 && (r === 'claude' || r.startsWith('image'))) {
+      const n = -d;
+      if (k === today) st.used.today += n;
+      if (k >= d7) st.used.d7 += n;
+      if (k >= d30) st.used.d30 += n;
+      if (ser[k]) ser[k].used += n;
+    }
+    if (d > 0 && r.startsWith('refund')) st.refunded30 += d;
+  });
+  st.series = days.map((k) => ser[k]);
+  st.top = Object.keys(buyers).map((k) => buyers[k]).sort((a, b) => b.amount - a.amount).slice(0, 5);
+  st.at = new Date().toISOString();
+  STATS_CACHE = { t: Date.now(), d: st };
+  sendJson(res, 200, st);
+}
 async function handleAdminUsers(req, res) {
   if (!(await adminOnly(req, res))) return;
   const q = String(new URL(req.url, 'http://localhost').searchParams.get('q') || '').trim().toLowerCase().slice(0, 60);
@@ -723,6 +801,8 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'GET' && p === '/api/order') return await handleOrderStatus(req, res);
       if (req.method === 'POST' && p === '/api/pay/sepay') return await handleSepay(req, res);
       if (req.method === 'GET' && p === '/api/admin/users') return await handleAdminUsers(req, res);
+      if (req.method === 'GET' && p === '/api/admin/stats') return await handleAdminStats(req, res);
+      if (req.method === 'GET' && p === '/api/history') return await handleHistory(req, res);
       if (req.method === 'POST' && p === '/api/admin/points') return await handleAdminPoints(req, res);
       if (req.method === 'POST' && p === '/api/admin/password') return await handleAdminPassword(req, res);
     }
