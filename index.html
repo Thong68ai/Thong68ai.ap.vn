@@ -357,7 +357,7 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <label>Vùng miền (khoá trong mọi prompt)</label>
 <div class="chips" id="acChips"><span class="chip on" data-ac="b">Miền Bắc</span><span class="chip" data-ac="t">Miền Trung</span><span class="chip" data-ac="n">Miền Nam</span></div>
 <select id="vSel" style="display:none;margin-top:8px"></select>
-<div class="row" style="justify-content:flex-start;margin-top:8px"><button class="g" id="vPlay">▶ Nghe thử</button><span class="s" id="vMsg" style="margin:0"></span></div>
+<div class="row" style="display:none;justify-content:flex-start;margin-top:8px"><button class="g" id="vPlay">▶ Nghe thử</button><span class="s" id="vMsg" style="margin:0"></span></div>
 </details>
 <details class="sub"><summary>🎨 Phong cách và cài đặt<span class="sum2" data-sum="style"></span></summary>
 <label>Mô tả phong cách chi tiết (tự điền khi chọn ở trên, có thể sửa)</label>
@@ -905,7 +905,7 @@ $("out").addEventListener("click",function(e){
   function sync(){document.querySelectorAll("#vgChips .chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-vg")===S.vg)});document.querySelectorAll("#acChips .chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-ac")===(S.acc||"b"))})}
   window.vgSync=sync;
   function vis(){try{return ss?ss.getVoices().filter(function(v){return /^vi/i.test(v.lang)}):[]}catch(e){return[]}}
-  function fill(){var l=vis();if(l.length<2){sel.style.display="none";return}var cur=sel.value;sel.style.display="";sel.innerHTML=l.map(function(v,i){return '<option value="'+i+'">'+esc(v.name)+'</option>'}).join("");if(cur)sel.value=cur}
+  function fill(){var l=vis();sel.style.display="none";if(l.length<2){return}var cur=sel.value;sel.innerHTML=l.map(function(v,i){return '<option value="'+i+'">'+esc(v.name)+'</option>'}).join("");if(cur)sel.value=cur}
   $("vgChips").addEventListener("click",function(e){var c=e.target.closest("[data-vg]");if(!c)return;S.vg=c.getAttribute("data-vg");S.voice=P[S.vg];$("voice").value=S.voice;save();sync();renderOut()});
   $("acChips").addEventListener("click",function(e){var c=e.target.closest("[data-ac]");if(!c)return;S.acc=c.getAttribute("data-ac");save();sync();renderOut()});
   if(!ss){btn.style.display="none";msg.textContent="Trình duyệt này không hỗ trợ nghe thử.";return}
