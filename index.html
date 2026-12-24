@@ -306,7 +306,8 @@ body:not(.tool) .fab,body:not(.tool) #goOut{display:none!important}
 <div class="chips" id="dlAc"><span class="chip" data-a="b">Miền Bắc</span><span class="chip" data-a="t">Miền Trung</span><span class="chip" data-a="n">Miền Nam</span></div>
 </div>
 <label>Hình ảnh chủ đạo <span class="s" style="margin:0">(tuỳ chọn, giữ giống nhau ở mọi cảnh)</span></label>
-<input id="dlHero" placeholder="VD: một người đàn ông 40 tuổi mặc áo sơ mi trắng, dáng gầy, dáng vẻ điềm tĩnh">
+<div class="row" style="flex-wrap:nowrap;gap:8px"><input id="dlHero" placeholder="VD: một người đàn ông 40 tuổi mặc áo sơ mi trắng, dáng gầy, dáng vẻ điềm tĩnh" style="flex:1;min-width:0"><button class="g" id="dlPh" style="white-space:nowrap">📷 Ảnh tham chiếu</button></div>
+<div id="dlRef" style="display:none;margin-top:8px" class="row"><img id="dlRefImg" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--bd)"><span class="s" style="flex:1;margin:0">Đã đọc ảnh. Mô tả bên trên được ghi vào mọi cảnh. Khi tạo video, nhớ đính kèm đúng ảnh này vào từng cảnh (tính năng ảnh tham chiếu của app) để nhân vật giống hệt.</span><button class="g" id="dlRefDel">✕</button></div>
 <p class="s" id="dlInfo" style="margin:6px 0 0"></p>
 <div class="row" style="justify-content:flex-start;margin-top:12px"><button id="dlGo">🪷 Viết kịch bản</button><span class="s" id="dlMsg" style="margin:0"></span></div>
 <p class="s" id="dlCost" style="margin:6px 0 0"></p>
@@ -1659,7 +1660,7 @@ var HUB=[
       var d=e.target.closest("[data-del]");if(d){var f=F();if(f.chars.length>1){f.chars.splice(+d.getAttribute("data-del"),1);save();chars();if(f.script)out()}return}
       var p=e.target.closest("[data-ph]");if(p){var idx=+p.getAttribute("data-ph"),inp=document.createElement("input");inp.type="file";inp.accept="image/*";
         inp.onchange=function(){var fl=inp.files&&inp.files[0];if(!fl)return;var c=F().chars[idx];p.textContent="…";
-          shrink(fl,768,async function(d){try{var r=await window.SMP.json("Describe the visible appearance of the person or character in this image for an AI video generator, in English, at most 30 words: apparent gender and age, face shape, hair color and style, skin tone, clothing and accessories. Do not name or identify anyone. Return ONLY a JSON object with key desc.",{images:[d],cache:false});c.look=String((r&&r.desc)||"").trim()}catch(er){g("fmMsg").textContent=ERRVI((er&&er.code)||"lỗi")}save();chars();if(F().script)out()})};inp.click()}});
+          shrink(fl,768,async function(d){try{var r=await window.SMP.json("Describe the visible appearance of the person or character in this image for an AI video generator, in English, at most 30 words: apparent gender and age, face shape, hair color and style, skin tone, clothing and accessories. Do not name or identify anyone. Return ONLY a JSON object with key desc.",{images:[fl],cache:false});c.look=String((r&&r.desc)||"").trim()}catch(er){g("fmMsg").textContent=ERRVI((er&&er.code)||"lỗi")}save();chars();if(F().script)out()})};inp.click()}});
     g("fmAdd").onclick=function(){var f=F();if(f.chars.length<4){f.chars.push({name:"",look:"",voice:""});save();chars()}};
     g("fmOut").addEventListener("click",function(e){
       var c=e.target.closest("[data-cp]");if(c){cpy(build(+c.getAttribute("data-cp")),c);return}
@@ -1727,7 +1728,7 @@ var HUB=[
     know:["🧠 Kiến thức, tư duy",["Sức mạnh của việc tiến bộ 1% mỗi ngày","Quy tắc 2 phút để bỏ trì hoãn","Vùng thoải mái là cái bẫy ngọt ngào","Đọc 10 trang sách mỗi ngày, một năm sau bạn thay đổi thế nào","Người thông minh dám nói tôi chưa biết","Kỷ luật quan trọng hơn động lực"]],
     life:["❤️ Bài học cuộc sống",["Cha mẹ già đi từng ngày, bạn đã ngồi ăn cơm cùng họ chưa","Đừng đợi có tiền mới biết hiếu thảo","Bạn bè thật sự là người thế nào","Thời gian là thứ duy nhất không mua lại được","Thất bại chỉ là học phí","Người trẻ đừng sợ bắt đầu lại"]]
   };
-  function D(){var d=S.dl=S.dl||{};d.fmt=FMT[d.fmt]?d.fmt:"story";d.dur=DUR.indexOf(+d.dur)>=0?+d.dur:30;d.app=APP[d.app]?d.app:"veo";d.style=STY[d.style]?d.style:"real";d.ratio=d.ratio||"9:16";d.mode=d.mode==="in"?"in":"ext";d.vg=d.vg==="f"?"f":"m";d.acc=d.acc||"b";d.topic=d.topic||"";d.hero=d.hero||"";return d}
+  function D(){var d=S.dl=S.dl||{};d.fmt=FMT[d.fmt]?d.fmt:"story";d.dur=DUR.indexOf(+d.dur)>=0?+d.dur:30;d.app=APP[d.app]?d.app:"veo";d.style=STY[d.style]?d.style:"real";d.ratio=d.ratio||"9:16";d.mode=d.mode==="in"?"in":"ext";d.vg=d.vg==="f"?"f":"m";d.acc=d.acc||"b";d.topic=d.topic||"";d.hero=d.hero||"";d.heroImg=d.heroImg||"";return d}
   function nScenes(d){return Math.max(2,Math.min(12,Math.round(d.dur/APP[d.app].sec)))}
   function maxWords(d){return Math.floor(APP[d.app].sec*2.4)}
   function dot(s){s=String(s||"").trim();return s&&!/[.!?]$/.test(s)?s+".":s}
@@ -1737,13 +1738,14 @@ var HUB=[
     var d=D(),sc=d.script.scenes[i],N=d.script.scenes.length,a=APP[d.app],ratio=d.ratio==="9:16"?"Vertical 9:16":"Horizontal 16:9";
     var aud=d.mode==="in"&&sc.vo?'Narrator voice-over in Vietnamese, '+VOICE[d.vg]+', '+ACC[d.acc]+', saying: "'+sc.vo.trim()+'" The narrator is off-screen, nobody on screen speaks and no lips move. VOICE LOCK: exactly the same narrator voice as in every other clip of this video, identical timbre, pitch, pace and energy.':"No speech and no voice-over. Soft emotional instrumental music and natural ambient sound only.";
     return ratio+" video, "+a.sec+" seconds, scene "+(i+1)+" of "+N+" of a short Vietnamese life-lesson video. Style: "+STY[d.style][1]+"\n"+
-      "Visual: "+dot(sc.visual)+"\n"+(d.hero?"Main character, keep identical in every scene: "+dot(d.hero)+"\n":"")+
+      "Visual: "+dot(sc.visual)+"\n"+(d.hero?"Main character, identical in every scene"+(d.heroImg?", matching the attached reference image exactly (same face, hair, outfit and overall look)":"")+": "+dot(d.hero)+"\n":"")+
       "Camera: "+dot(sc.camera)+"\nMood: "+dot(sc.mood)+"\nAudio: "+aud+
       "\nNo subtitles, no captions, no text, logos or watermarks on screen."}
   function cpy(t,btn){try{navigator.clipboard.writeText(t)}catch(e){var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();document.execCommand("copy");x.remove()}
     if(btn){var o=btn.textContent;btn.textContent="Đã chép ✓";setTimeout(function(){btn.textContent=o},1600)}}
   function info(){var d=D(),n=nScenes(d);g("dlInfo").textContent=n+" cảnh, mỗi cảnh "+APP[d.app].sec+" giây, tổng khoảng "+(n*APP[d.app].sec)+" giây. Lời đọc mỗi cảnh tối đa khoảng "+maxWords(d)+" từ để kịp đọc."}
-  function sync(){var d=D();g("dlVoiceBox").style.display=d.mode==="in"?"":"none";
+  function refSync(){var d=D();g("dlRef").style.display=d.heroImg?"":"none";if(d.heroImg)g("dlRefImg").src=d.heroImg}
+  function sync(){var d=D();refSync();g("dlVoiceBox").style.display=d.mode==="in"?"":"none";
     document.querySelectorAll("#dlVg .chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-v")===d.vg)});
     document.querySelectorAll("#dlAc .chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-a")===d.acc)})}
   function allIdeas(){var a=[];Object.keys(GRP).forEach(function(k){a=a.concat(GRP[k][1])});return a}
@@ -1753,7 +1755,7 @@ var HUB=[
     var s=d.script,mw=maxWords(d);
     var h='<div class="agbox" style="margin-top:14px"><b>'+esc(s.title||"Kịch bản")+'</b>'+(s.key?'<p class="s" style="margin:4px 0 0">Thông điệp: '+esc(s.key)+'</p>':'')+(s.music?'<p class="s" style="margin:4px 0 0">Nhạc nền gợi ý: '+esc(s.music)+'</p>':'')+'</div>'+
       '<div class="row" style="justify-content:flex-start;margin:8px 0;flex-wrap:wrap"><button id="dlCopyVo">🎙 Sao chép lời đọc</button><button class="g" id="dlCopyVoT">⏱ Lời đọc có mốc giờ</button><button class="g" id="dlCopyAll">📋 Sao chép mọi prompt hình</button></div>'+
-      '<p class="s" style="margin:0 0 6px">'+(d.mode==="ext"?'Dán lời đọc vào CapCut, ElevenLabs hoặc công cụ đọc giọng AI để có một giọng duy nhất, rồi ghép lên video. Prompt hình đã ghi không lời.':'Lời đọc đã nằm trong từng prompt. Giọng giữa các cảnh vẫn có thể lệch nhẹ, muốn đồng nhất hoàn toàn hãy chọn "Hình không lời".')+' Sửa lời đọc bên dưới, prompt tự cập nhật.</p>'+
+      (d.heroImg?'<p class="s" style="margin:0 0 6px">📷 Nhớ đính kèm ảnh tham chiếu nhân vật vào từng cảnh khi tạo video.</p>':'')+'<p class="s" style="margin:0 0 6px">'+(d.mode==="ext"?'Dán lời đọc vào CapCut, ElevenLabs hoặc công cụ đọc giọng AI để có một giọng duy nhất, rồi ghép lên video. Prompt hình đã ghi không lời.':'Lời đọc đã nằm trong từng prompt. Giọng giữa các cảnh vẫn có thể lệch nhẹ, muốn đồng nhất hoàn toàn hãy chọn "Hình không lời".')+' Sửa lời đọc bên dưới, prompt tự cập nhật.</p>'+
       '<div class="agbox"><b>Caption đăng bài</b><p class="s" style="margin:4px 0;white-space:pre-wrap;color:var(--tx)" id="dlCapTxt">'+esc(capText())+'</p><button class="g" id="dlCopyCap">Sao chép caption và hashtag</button></div>';
     s.scenes.forEach(function(x,i){var n=wc(x.vo||""),over=n>mw;
       h+='<div class="fmsc"><div class="hd"><b>Cảnh '+(i+1)+' · '+APP[d.app].sec+'s'+(i===0?' · Hook':(i===s.scenes.length-1?' · Chốt':''))+'</b><button class="g" data-dcp="'+i+'">Sao chép prompt</button></div>'+
@@ -1785,6 +1787,14 @@ var HUB=[
       if(id==="dlCopyVo")cpy(voText(false),e.target);else if(id==="dlCopyVoT")cpy(voText(true),e.target);else if(id==="dlCopyCap")cpy(capText(),e.target);
       else if(id==="dlCopyAll")cpy(d.script.scenes.map(function(s,i){return "=== CẢNH "+(i+1)+" ===\n"+build(i)}).join("\n\n"),e.target)});
     g("dlOut").addEventListener("input",function(e){var i=e.target.getAttribute("data-dvo");if(i!==null){D().script.scenes[+i].vo=e.target.value;save();refresh(+i)}});
+    g("dlPh").onclick=function(){var inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+      inp.onchange=function(){var fl=inp.files&&inp.files[0];if(!fl)return;var b=g("dlPh"),m=g("dlMsg");b.textContent="Đang đọc ảnh…";b.disabled=true;
+        shrink(fl,768,async function(dd){try{var r=await window.SMP.json("Describe the visible appearance of the person or character in this image for an AI video generator, in English, at most 30 words: apparent gender and age, face shape, hair color and style, skin tone, clothing and accessories. Do not name or identify anyone. Return ONLY a JSON object with key desc.",{images:[fl],cache:false});
+            var t=String((r&&r.desc)||"").trim();if(!t)throw {code:"bad"};var d=D();d.hero=t;g("dlHero").value=t;
+            var im=new Image();im.onload=function(){var cv=document.createElement("canvas"),sc=Math.min(1,160/Math.max(im.width,im.height));cv.width=im.width*sc;cv.height=im.height*sc;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);d.heroImg=cv.toDataURL("image/jpeg",.7);save();refSync();if(d.script)out()};im.src=dd;
+          }catch(er){m.textContent=ERRVI((er&&er.code)||"lỗi")}
+          b.textContent="📷 Ảnh tham chiếu";b.disabled=false})};inp.click()};
+    g("dlRefDel").onclick=function(){var d=D();d.heroImg="";save();refSync();if(d.script)out()};
     g("dlGo").onclick=gen;info();sync();out()}
   async function gen(){
     var d=D(),a=APP[d.app],msg=g("dlMsg"),btn=g("dlGo"),n=nScenes(d),mw=maxWords(d);
@@ -1793,7 +1803,7 @@ var HUB=[
     var p="You are a scriptwriter for short vertical videos that share life lessons, wisdom, knowledge and money mindset in Vietnamese (TikTok, Reels, Shorts). Write one video of exactly "+n+" scenes, each scene "+a.sec+" seconds, about "+(n*a.sec)+" seconds in total.\n\n"+
       "FORMAT: "+FMT[d.fmt][1]+"\n\n"+
       "CRAFT RULES:\n- Scene 1 is the hook: it must stop the scroll within 3 seconds with a bold claim, a sharp question or a surprising contrast. Never start with a greeting or the words 'Xin chào'.\n- One single idea for the whole video. Every scene serves it.\n- Use concrete images and small stories, not abstract preaching. Show, do not lecture.\n- The last scene lands one clear, quotable takeaway sentence, warm and calm, then stops. Do not add calls like 'like and subscribe'.\n- Tone: warm, sincere, respectful, like a wise older friend. Never judge, shame or mock anyone, especially poor people. Talk about habits and mindset, not blame.\n- Vietnamese voice-over: natural spoken Vietnamese, short sentences, each scene's voice-over at most "+mw+" words (count by spaces).\n- Do not invent statistics, studies or quotes, and never attribute a saying to a real named person. Only use simple facts you are certain are true.\n- Avoid worn-out clichés and do not repeat the same opening patterns used in typical motivational videos.\n\n"+
-      "VISUAL RULES: each scene's visual is written in English as one clear cinematic shot (about 30 to 45 words): setting, subject, action, light. Use metaphor-rich concrete imagery. Prefer hands, objects, environments, silhouettes and people seen from behind or from the side, because AI video generators keep these consistent. No text, signs or writing visible in any shot. No scene should need a character to speak on camera. "+(d.hero?"Main character that may appear in several scenes: "+d.hero+"\n":"")+"Overall visual style: "+STY[d.style][0]+".\n\n"+
+      "VISUAL RULES: each scene's visual is written in English as one clear cinematic shot (about 30 to 45 words): setting, subject, action, light. Use metaphor-rich concrete imagery. Prefer hands, objects, environments, silhouettes and people seen from behind or from the side, because AI video generators keep these consistent. No text, signs or writing visible in any shot. No scene should need a character to speak on camera. "+(d.hero?"Main character"+(d.heroImg?" (the user supplied a reference image of this character, so feature the character in most scenes, including the hook and the last scene)":" that may appear in several scenes")+": "+d.hero+". In each scene visual refer to the character only as 'the main character' and do not describe their face or clothes again, because the look is added automatically. The character only acts silently (walking, looking, working, holding objects), never speaks.\n":"")+"Overall visual style: "+STY[d.style][0]+".\n\n"+
       "TOPIC: "+(d.topic||"none given, choose a fresh meaningful topic about life lessons, money mindset or personal growth")+"\n\n"+
       "Return ONLY a JSON object with keys: title (Vietnamese, short), key (Vietnamese, the one-sentence takeaway), music (English, 6 to 12 words describing the background music mood), caption (Vietnamese, a social media caption of at most 140 characters that makes people want to reflect or comment), tags (array of 6 Vietnamese or English hashtags without the # sign), scenes (array of exactly "+n+" objects with keys vo (Vietnamese voice-over, at most "+mw+" words), visual (English), camera (English, e.g. slow push in, handheld, wide static), mood (English, 3 to 6 words)).";
     btn.disabled=true;msg.textContent="Đang viết kịch bản…";
