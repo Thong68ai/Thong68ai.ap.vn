@@ -701,7 +701,13 @@ async function handleTts(req, res) {
     if (user && COST_TTS > 0) await db.add(user.id, COST_TTS, 'refund tts', null).catch((x) => console.error('Hoàn điểm lỗi:', x.message));
     if (e && e.name === 'AbortError') return sendJson(res, 504, { error: 'timeout' });
     const st = e && e.status;
-    sendJson(res, 502, { error: st === 401 || st === 403 ? 'tts_key' : st === 402 || st === 429 ? 'tts_quota' : st === 404 ? 'tts_voice' : 'upstream' });
+    const bd = String((e && e.body) || '').toLowerCase();
+    let code = 'upstream';
+    if (st === 401 || st === 403) code = /missing_permissions|permission/.test(bd) ? 'tts_perm' : /quota_exceeded|exceeds your quota|credits/.test(bd) ? 'tts_credits' : /unusual|abuse|detected/.test(bd) ? 'tts_blocked' : 'tts_key';
+    else if (st === 402) code = /library|paid_plan|payment|subscription/.test(bd) ? 'tts_paid' : 'tts_credits';
+    else if (st === 429) code = /concurrent|too_many|rate/.test(bd) ? 'tts_busy' : 'tts_credits';
+    else if (st === 404) code = 'tts_voice';
+    sendJson(res, 502, { error: code });
   }
 }
 
