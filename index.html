@@ -763,7 +763,7 @@ function uvFoot(){
   return '<div class="item" style="margin-top:12px"><b>🎙 Giọng đồng nhất</b><p class="s" style="margin:4px 0 8px">Mọi prompt đều mang cùng một câu khoá giọng ('+esc(voiceTxt())+'). Các app video vẫn có thể lệch giọng nhẹ giữa các lần tạo.</p>'+
     '<button data-uvs="1">Sao chép kịch bản lời đọc</button><p class="s" style="margin:8px 0 0">Muốn đồng nhất 100%: chọn "Hình không lời", dán kịch bản này vào một công cụ đọc giọng AI (CapCut, ElevenLabs…) đọc một lần rồi ghép lên các cảnh.</p></div>'}
 function build0(){if(S.pm==="u")return uvBuild();var L=buildLong();if(S.pm==="d"&&(S.src==="scenes"||(!(S.rv||[]).length&&!window.genReview)))return S.scenes.map(function(s,i){return dlg(i)});if(S.pm==="d")return rvParts().map(function(p,i){return dlg(i,{place:"",action:p.visual,beats:p.beats,camera:"",dialog:p.say,fx:p.fx,chars:S.chars.map(function(x){return x.id}),prod:true})});return S.scenes.map(function(s,i){var a=S.ai&&S.ai[s.id];return(a&&a.k===L[i])?a.t:draft(i,S.pm==="d"?45:80,true)})}
-function renderOut(){renderOut0();if(S.pm==="u")$("out").insertAdjacentHTML("beforeend",uvFoot())}
+function renderOut(){renderOut0();if(S.pm==="u")$("out").insertAdjacentHTML("beforeend",uvFoot());if(isD()&&window.vbtVoice&&uvParts().some(function(x){return(x.say||"").trim()})){$("out").insertAdjacentHTML("beforeend",'<div id="vpBox" style="margin-top:12px"></div>');window.vbtVoice.mount("vpBox","main",function(){return uvParts().map(function(x){return(x.say||"").trim()}).filter(Boolean).join("\n\n")},"giong-doc-tool.mp3")}}
 function renderOut0(){
   if(!isD()||S.src==="scenes"||(!(S.rv||[]).length&&!window.genReview)){renderOutV();return}
   var o=build(),rv=S.rv||[],box=$("out"),d=+S.rvd||+S.dur||10;
@@ -1127,6 +1127,30 @@ var SAMPLES=[
 "Bình giữ nhiệt inox 750ml giữ nóng 12 giờ, giữ lạnh 24 giờ. Thân inox 304, nắp kín chống tràn, tay cầm gọn, có cốc uống nước. Phù hợp dân văn phòng, đi làm, đi phượt, để trên xe hơi.",
 "Nồi chiên không dầu 6 lít, màn hình cảm ứng, 8 chế độ nấu. Chiên giòn ít dầu, làm gà, khoai, bánh. Giỏ chống dính dễ rửa, hẹn giờ tự tắt. Phù hợp gia đình 3-5 người, bếp nhỏ."];
 document.addEventListener("click",function(e){var b=e.target.closest("#sampleBtn");if(!b)return;S.smp=((S.smp||0)+1)%SAMPLES.length;var t=$("product");t.value=SAMPLES[S.smp];t.dispatchEvent(new Event("input",{bubbles:true}));S.product=t.value;save();toast("Đã điền sản phẩm mẫu. Bấm Viết content để thử.");var r=$("rvBtn");if(r&&r.scrollIntoView)r.scrollIntoView({behavior:"smooth",block:"center"})});
+
+/* Giọng đọc mp3 (ElevenLabs): ô dùng chung cho Tạo prompt video và Video đạo lý */
+(function(){
+  var V=null,LAST={};
+  var ER={tts_off:"Chưa bật giọng đọc trên máy chủ.",tts_key:"Khoá ElevenLabs trên máy chủ không đúng, hãy báo quản trị.",tts_quota:"Tài khoản ElevenLabs đã hết hạn mức, hãy báo quản trị.",tts_voice:"Giọng đã chọn không còn trong tài khoản ElevenLabs.",text_too_long:"Lời đọc quá dài, hãy chia thành hai lần.",rate_limited:"Bạn tạo giọng hơi nhiều, hãy thử lại sau ít phút.",timeout:"Máy chủ giọng đọc phản hồi chậm, hãy thử lại.",no_points:"Hết điểm, hãy mua thêm điểm.",bad_text:"Chưa có lời đọc để tạo giọng."};
+  async function info(){if(V)return V;try{V=await window.vbtGet("/api/tts/voices")}catch(e){V={on:false,voices:[]}}return V}
+  function b64blob(b){var bin=atob(b),n=bin.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:"audio/mpeg"})}
+  window.vbtVoice={mount:async function(elId,key,getText,fname){
+    var el=document.getElementById(elId);if(!el)return;var v=await info();if(!v.on){el.innerHTML="";return}
+    var sel=(S.vvoice|0)<v.voices.length?(S.vvoice|0):0,l=LAST[key];
+    el.innerHTML='<div class="agbox"><b>🎙 Giọng đọc mp3</b><div class="row" style="margin-top:6px;flex-wrap:nowrap;gap:8px"><select data-vsel style="flex:1;min-width:0">'+v.voices.map(function(x){return '<option value="'+x.i+'"'+(x.i===sel?' selected':'')+'>'+esc(x.name)+'</option>'}).join("")+'</select><button data-vgo style="white-space:nowrap">Tạo mp3'+(v.cost?" ("+v.cost+" điểm)":"")+'</button></div>'+
+      '<p class="s" data-vmsg style="margin:6px 0 0">Đọc cả bài bằng một giọng duy nhất, tải về để ghép vào video.</p><div data-vres style="margin-top:6px">'+(l?'<audio controls src="'+l.url+'" style="width:100%"></audio><a class="g" download="'+esc(fname||"giong-doc.mp3")+'" href="'+l.url+'" style="display:block;text-align:center;margin-top:6px;padding:10px;border:1px solid var(--bd);border-radius:12px;font-weight:700;text-decoration:none">⬇ Tải mp3</a>':'')+'</div></div>';
+    el.querySelector("[data-vsel]").onchange=function(){S.vvoice=+this.value;save()};
+    el.querySelector("[data-vgo]").onclick=async function(){
+      var b=this,msg=el.querySelector("[data-vmsg]"),text=String(getText()||"").trim();
+      if(!text){msg.textContent=ER.bad_text;return}
+      b.disabled=true;msg.textContent="Đang tạo giọng đọc, chờ khoảng 10 đến 30 giây…";
+      try{var j=await window.vbtPost("/api/tts",{text:text,voice:+el.querySelector("[data-vsel]").value});
+        var url=URL.createObjectURL(b64blob(j.audio));if(LAST[key])try{URL.revokeObjectURL(LAST[key].url)}catch(e){}LAST[key]={url:url};
+        el.querySelector("[data-vres]").innerHTML='<audio controls src="'+url+'" style="width:100%"></audio><a class="g" download="'+esc(fname||"giong-doc.mp3")+'" href="'+url+'" style="display:block;text-align:center;margin-top:6px;padding:10px;border:1px solid var(--bd);border-radius:12px;font-weight:700;text-decoration:none">⬇ Tải mp3</a>';
+        msg.textContent="Xong. Nghe thử rồi tải về."
+      }catch(e){var c=(e&&e.code)||"";msg.textContent=ER[c]||(window.ERRVI?ERRVI(c):"Chưa tạo được giọng đọc, điểm đã được hoàn.")}
+      b.disabled=false}}};
+})();
 function ttSet(n,noScroll){n=String(n);if(n!=="1"&&n!=="2"&&n!=="3")n="1";S.tt=n;document.body.setAttribute("data-tt",n);document.querySelectorAll("#ttBar button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tt")===n)});if(n==="3"){try{renderOut()}catch(e){}}try{save()}catch(e){}if(!noScroll)window.scrollTo(0,0)}
 window.ttSet=ttSet;
 document.addEventListener("click",function(e){var b=e.target.closest("#ttBar button");if(b){ttSet(b.getAttribute("data-tt"));return}var g=e.target.closest("[data-gotab]");if(g)ttSet(g.getAttribute("data-gotab"))});
@@ -1760,13 +1784,13 @@ var HUB=[
     var h='<div class="agbox" style="margin-top:14px"><b>'+esc(s.title||"Kịch bản")+'</b>'+(s.key?'<p class="s" style="margin:4px 0 0">Thông điệp: '+esc(s.key)+'</p>':'')+(s.music?'<p class="s" style="margin:4px 0 0">Nhạc nền gợi ý: '+esc(s.music)+'</p>':'')+'</div>'+
       '<div class="row" style="justify-content:flex-start;margin:8px 0;flex-wrap:wrap"><button id="dlCopyVo">🎙 Sao chép lời đọc</button><button class="g" id="dlCopyVoT">⏱ Lời đọc có mốc giờ</button><button class="g" id="dlCopyAll">📋 Sao chép mọi prompt hình</button></div>'+
       (d.heroImg?'<p class="s" style="margin:0 0 6px">📷 Nhớ đính kèm ảnh tham chiếu nhân vật vào từng cảnh khi tạo video.</p>':'')+'<p class="s" style="margin:0 0 6px">'+(d.mode==="ext"?'Dán lời đọc vào CapCut, ElevenLabs hoặc công cụ đọc giọng AI để có một giọng duy nhất, rồi ghép lên video. Prompt hình đã ghi không lời.':'Lời đọc đã nằm trong từng prompt. Giọng giữa các cảnh vẫn có thể lệch nhẹ, muốn đồng nhất hoàn toàn hãy chọn "Hình không lời".')+' Sửa lời đọc bên dưới, prompt tự cập nhật.</p>'+
-      '<div class="agbox"><b>Caption đăng bài</b><p class="s" style="margin:4px 0;white-space:pre-wrap;color:var(--tx)" id="dlCapTxt">'+esc(capText())+'</p><button class="g" id="dlCopyCap">Sao chép caption và hashtag</button></div>';
+      '<div id="dlVp" style="margin:8px 0"></div><div class="agbox"><b>Caption đăng bài</b><p class="s" style="margin:4px 0;white-space:pre-wrap;color:var(--tx)" id="dlCapTxt">'+esc(capText())+'</p><button class="g" id="dlCopyCap">Sao chép caption và hashtag</button></div>';
     s.scenes.forEach(function(x,i){var n=wc(x.vo||""),over=n>mw;
       h+='<div class="fmsc"><div class="hd"><b>Cảnh '+(i+1)+' · '+APP[d.app].sec+'s'+(i===0?' · Hook':(i===s.scenes.length-1?' · Chốt':''))+'</b><button class="g" data-dcp="'+i+'">Sao chép prompt</button></div>'+
         '<input data-dvo="'+i+'" placeholder="Lời đọc tiếng Việt" value="'+esc(x.vo||"")+'" style="width:100%">'+
         '<div class="s" data-dwc="'+i+'" style="margin:2px 0 4px;color:'+(over?"#dc2626":"var(--mut)")+'">'+n+' từ'+(over?' (hơi dài, nên rút còn '+mw+' từ để kịp đọc trong '+APP[d.app].sec+' giây)':'')+'</div>'+
         '<pre class="'+(OPEN["dl"+i]?'':'cl')+'" data-pk="dl'+i+'">'+esc(build(i))+'</pre><button class="tg" data-tg="dl'+i+'">'+(OPEN["dl"+i]?'▲ Thu gọn':'▼ Xem đầy đủ')+'</button></div>'});
-    o.innerHTML=h}
+    o.innerHTML=h;if(window.vbtVoice)window.vbtVoice.mount("dlVp","dl",function(){return voText(false)},"giong-doc-dao-ly.mp3")}
   function capText(){var s=D().script;return (s.caption||"")+"\n\n"+(s.tags||[]).map(function(t){return "#"+String(t).replace(/^#/,"").replace(/\s+/g,"")}).join(" ")}
   function refresh(i){var pre=document.querySelector('[data-pk="dl'+i+'"]');if(pre)pre.textContent=build(i);var d=D(),n=wc(d.script.scenes[i].vo||""),mw=maxWords(d),w=document.querySelector('[data-dwc="'+i+'"]');if(w){w.style.color=n>mw?"#dc2626":"var(--mut)";w.textContent=n+" từ"+(n>mw?" (hơi dài, nên rút còn "+mw+" từ để kịp đọc trong "+APP[d.app].sec+" giây)":"")}}
   function voText(timed){var d=D(),sec=APP[d.app].sec;return d.script.scenes.map(function(s,i){var t=(s.vo||"").trim();return timed?(Math.floor(i*sec/60)+":"+("0"+(i*sec%60)).slice(-2)+"  "+t):t}).join(timed?"\n":"\n\n")}

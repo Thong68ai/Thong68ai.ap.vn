@@ -617,6 +617,94 @@ async function handleImage(req, res) {
   }
 }
 
+
+// ---------- Giọng đọc ElevenLabs ----------
+const ELEVEN_KEY = (process.env.ELEVENLABS_API_KEY || '').trim();
+const ELEVEN_MODEL = (process.env.ELEVEN_MODEL || 'eleven_v3').trim();
+const ELEVEN_BASE = (process.env.ELEVEN_BASE || 'https://api.elevenlabs.io').trim().replace(/\/+$/, '');
+const ELEVEN_FALLBACK = 'eleven_flash_v2_5';
+const COST_TTS = Math.max(0, Math.floor(numEnv('COST_TTS', 1)));
+const TTS_MAX_CHARS = Math.max(200, Math.floor(numEnv('TTS_MAX_CHARS', 2500)));
+const TTS_PER_HOUR = Math.max(1, Math.floor(numEnv('TTS_PER_HOUR', 20)));
+const ELEVEN_VOICES = (() => {
+  const out = [];
+  String(process.env.ELEVEN_VOICES || '').split(',').forEach((x) => {
+    const t = x.trim(); if (!t) return;
+    const k = t.lastIndexOf(':');
+    const name = (k > 0 ? t.slice(0, k) : 'Giọng ' + (out.length + 1)).trim();
+    const id = (k > 0 ? t.slice(k + 1) : t).trim();
+    if (/^[A-Za-z0-9]{8,40}$/.test(id)) out.push({ name: name || 'Giọng ' + (out.length + 1), id });
+  });
+  const one = (process.env.ELEVEN_VOICE_ID || '').trim();
+  if (!out.length && /^[A-Za-z0-9]{8,40}$/.test(one)) out.push({ name: 'Giọng mặc định', id: one });
+  return out.slice(0, 12);
+})();
+const TTS_ON = !!ELEVEN_KEY && ELEVEN_VOICES.length > 0;
+const ttsHits = new Map();
+function ttsAllow(key) {
+  const now = Date.now();
+  let h = ttsHits.get(key);
+  if (!h || now > h.reset) { h = { n: 0, reset: now + 3600000 }; ttsHits.set(key, h); }
+  if (h.n >= TTS_PER_HOUR) return false;
+  h.n++; return true;
+}
+async function elevenCall(voiceId, text, model) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), 90000);
+  try {
+    const r = await fetch(ELEVEN_BASE + '/v1/text-to-speech/' + enc(voiceId) + '?output_format=mp3_44100_128', {
+      method: 'POST',
+      headers: { 'xi-api-key': ELEVEN_KEY, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+      body: JSON.stringify({ text, model_id: model }),
+      signal: ac.signal
+    });
+    if (!r.ok) {
+      let msg = ''; try { msg = (await r.text()).slice(0, 300); } catch (e) {}
+      console.error('ElevenLabs lỗi ' + r.status + ' (' + model + '): ' + msg);
+      const err = new Error('eleven ' + r.status); err.status = r.status; err.body = msg; throw err;
+    }
+    return Buffer.from(await r.arrayBuffer());
+  } finally { clearTimeout(t); }
+}
+async function handleTtsVoices(req, res) {
+  if (ACCOUNTS) { const u = await authUser(req); if (!u) return sendJson(res, 401, { error: 'login' }); }
+  sendJson(res, 200, { on: TTS_ON, voices: ELEVEN_VOICES.map((v, i) => ({ i, name: v.name })), max: TTS_MAX_CHARS, cost: COST_TTS });
+}
+async function handleTts(req, res) {
+  if (!TTS_ON) return sendJson(res, 503, { error: 'tts_off' });
+  let user = null;
+  if (ACCOUNTS) { user = await authUser(req); if (!user) return sendJson(res, 401, { error: 'login' }); }
+  else if (!codeOk(req)) return sendJson(res, 401, { error: 'bad_code' });
+  let body;
+  try { body = JSON.parse(await readBody(req)); }
+  catch (e) { return sendJson(res, (e && e.status) || 400, { error: (e && e.code) || 'bad_request' }); }
+  const text = body && typeof body.text === 'string' ? body.text.replace(/\r/g, '').trim() : '';
+  if (!text) return sendJson(res, 400, { error: 'bad_text' });
+  if (text.length > TTS_MAX_CHARS) return sendJson(res, 400, { error: 'text_too_long' });
+  const v = ELEVEN_VOICES[Math.floor(Number(body.voice)) || 0];
+  if (!v) return sendJson(res, 400, { error: 'bad_voice' });
+  if (!ttsAllow(user ? 'u:' + user.id : clientIp(req))) return sendJson(res, 429, { error: 'rate_limited' });
+  let left;
+  if (user && COST_TTS > 0) {
+    left = await db.spend(user.id, COST_TTS, 'tts');
+    if (left < 0) return sendJson(res, 402, { error: 'no_points' });
+  }
+  try {
+    let buf;
+    try { buf = await elevenCall(v.id, text, ELEVEN_MODEL); }
+    catch (e) {
+      if (e && (e.status === 400 || e.status === 422) && ELEVEN_MODEL !== ELEVEN_FALLBACK) buf = await elevenCall(v.id, text, ELEVEN_FALLBACK);
+      else throw e;
+    }
+    sendJson(res, 200, { audio: buf.toString('base64'), points: left });
+  } catch (e) {
+    if (user && COST_TTS > 0) await db.add(user.id, COST_TTS, 'refund tts', null).catch((x) => console.error('Hoàn điểm lỗi:', x.message));
+    if (e && e.name === 'AbortError') return sendJson(res, 504, { error: 'timeout' });
+    const st = e && e.status;
+    sendJson(res, 502, { error: st === 401 || st === 403 ? 'tts_key' : st === 402 || st === 429 ? 'tts_quota' : st === 404 ? 'tts_voice' : 'upstream' });
+  }
+}
+
 // ---------- Trợ giúp tự động ----------
 const HELP_ZALO = process.env.HELP_ZALO || 'https://zalo.me/0977247779';
 const HELP_DAILY = Math.max(1, Math.floor(numEnv('HELP_DAILY', 10)));
@@ -636,6 +724,7 @@ function helpSystem() {
 KIẾN THỨC VỀ CÔNG CỤ:
 - Công cụ giúp tạo prompt (câu lệnh) tiếng Anh để dán vào các công cụ tạo video AI như Veo, Kling, Seedance... Công cụ này KHÔNG tự tạo video, chỉ tạo prompt và ảnh review mẫu.
 - Trang chủ có các công cụ để chọn. Công cụ Tạo ảnh quảng cáo có 4 loại ảnh: Review (người mẫu cầm hoặc dùng sản phẩm như ảnh khách chụp bằng điện thoại), Studio bán hàng (ảnh sản phẩm sạch, đẹp để đăng sàn), Nghệ thuật (sơn dầu, màu nước, pop art, 3D mềm...), Điện ảnh (khung hình như cảnh phim quảng cáo). Chỉ cần ảnh sản phẩm, ảnh người mẫu không bắt buộc. Tạo ảnh tốn điểm tuỳ chất lượng; đọc ảnh tham chiếu thì miễn phí điểm.
+- Giọng đọc mp3: ở Tạo prompt video (kéo xuống cuối phần Sản xuất) và ở Video đạo lý có ô 🎙 Giọng đọc mp3. Chọn giọng, bấm Tạo mp3 để đọc cả lời thoại bằng một giọng duy nhất, rồi bấm Tải mp3 để ghép vào video. Mỗi lần tạo tốn một số điểm, tự hoàn nếu lỗi. Ô này chỉ hiện khi quản trị đã bật giọng đọc
 - Trang Đại lý giới thiệu: mỗi thành viên có link giới thiệu riêng (có ô sao chép). Khi người đăng ký bằng link đó nạp tiền thành công, người giới thiệu được cộng điểm thưởng vào tài khoản (tỉ lệ tăng theo số khách đã nạp, hiển thị trong trang). Điểm thưởng dùng để tạo prompt và ảnh, không rút thành tiền.
 - Quy trình: (1) Mục 1 Sản phẩm: nhập tên và mô tả sản phẩm, hoặc tải ảnh sản phẩm để công cụ tự đọc ngoại hình; bấm 🔒 Khoá sản phẩm để giữ nguyên mẫu ở mọi cảnh. (2) Tạo ảnh người mẫu cầm sản phẩm (không bắt buộc): bấm nút 🏠 về Trang chủ, chọn công cụ Tạo ảnh quảng cáo, loại Review, tải ảnh sản phẩm và ảnh người mẫu, chọn bối cảnh, ánh sáng, góc chụp (hoặc để Tự động), bấm tạo, chọn ảnh ưng ý bằng nút ✔ Chọn để khoá làm nhân vật rồi bấm Sang Tạo prompt video. (3) Mục 2: viết content/lời thoại, chọn giọng và phong cách. (4) Mục 3 Nhân vật và Mục 4 Các cảnh: thường tự điền, chỉ cần sửa khi muốn. (5) Mục 5 Prompt đầu ra: sao chép từng prompt dán vào công cụ tạo video.
 - Hai kiểu prompt: "Prompt không lời" (quảng cáo người mẫu cầm sản phẩm, chuyển cảnh, không thoại; có nút Viết cảnh không lời, chọn kiểu quảng cáo và số cảnh) và "Prompt có lời thoại" (người mẫu nói, có giọng và vùng miền). Có nút bật/tắt Hiệu ứng 3D: khi bật, mỗi prompt tự thêm hiệu ứng 3D sang trọng, hiện đại chạy theo lời thoại hoặc lời giới thiệu sản phẩm của nhân vật (thành phần, công dụng, kết cấu, kết quả hiện ra bằng hiệu ứng). Chỉ có hiệu ứng hình, không có chữ chạy trên màn hình vì công cụ tạo video hay làm chữ bị lỗi. Muốn hiệu ứng khớp từng cảnh hơn thì bấm Viết content sau khi bật 3D.
@@ -786,9 +875,11 @@ const server = http.createServer(async (req, res) => {
       return res.end(INDEX);
     }
     if (req.method === 'GET' && p === '/health') {
-      return sendJson(res, 200, { ok: true, configured: !!API_KEY, needsCode: !ACCOUNTS && !!ACCESS_CODE, images: !!OPENAI_KEY, accounts: ACCOUNTS, freePoints: ACCOUNTS ? FREE_POINTS : 0, zalo: HELP_ZALO, helpDaily: HELP_DAILY, freeImgReads: FREE_IMG_READS, ref: REF_ON });
+      return sendJson(res, 200, { ok: true, configured: !!API_KEY, needsCode: !ACCOUNTS && !!ACCESS_CODE, images: !!OPENAI_KEY, accounts: ACCOUNTS, freePoints: ACCOUNTS ? FREE_POINTS : 0, zalo: HELP_ZALO, helpDaily: HELP_DAILY, freeImgReads: FREE_IMG_READS, ref: REF_ON, tts: TTS_ON });
     }
     if (req.method === 'POST' && p === '/api/sample') return await handleSample(req, res);
+    if (req.method === 'POST' && p === '/api/tts') return await handleTts(req, res);
+    if (req.method === 'GET' && p === '/api/tts/voices') return await handleTtsVoices(req, res);
     if (req.method === 'POST' && p === '/api/sample/refund') return await handleRefund(req, res);
     if (req.method === 'POST' && p === '/api/image') return await handleImage(req, res);
     if (req.method === 'POST' && p === '/api/help') return await handleHelp(req, res);
